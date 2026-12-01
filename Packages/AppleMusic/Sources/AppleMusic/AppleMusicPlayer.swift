@@ -10,6 +10,7 @@ public final class AppleMusicPlayer {
     public private(set) var isFavorite: Bool?
     public private(set) var isShuffled = false
     public private(set) var repeatMode: RepeatMode = .off
+    public private(set) var airPlayDevices: [AirPlayDevice] = []
     @ObservationIgnored public var findsMissingArtwork = true
     private(set) var artworkAccent: RGBColor?
     private var anchorPosition: TimeInterval = 0
@@ -90,6 +91,32 @@ public final class AppleMusicPlayer {
     public func cycleRepeatMode() {
         repeatMode = repeatMode.next
         scripting.setRepeat(repeatMode)
+    }
+
+    public var remoteAirPlayDevices: [AirPlayDevice] {
+        airPlayDevices.filter { !$0.isComputer }
+    }
+
+    public var selectedRemoteAirPlayDevices: [AirPlayDevice] {
+        remoteAirPlayDevices.filter(\.isSelected)
+    }
+
+    public func refreshAirPlayDevices() {
+        airPlayDevices = scripting.airPlayDevices()
+    }
+
+    public func toggleAirPlay(_ device: AirPlayDevice) {
+        scripting.setAirPlayDevices(AirPlayDevice.selection(afterToggling: device, in: airPlayDevices))
+        refreshAirPlayDevices()
+    }
+
+    public func playOnThisMac() {
+        let computer = airPlayDevices.filter(\.isComputer).map(\.id)
+        guard !selectedRemoteAirPlayDevices.isEmpty, !computer.isEmpty else {
+            return
+        }
+        scripting.setAirPlayDevices(computer)
+        refreshAirPlayDevices()
     }
 
     public func refreshDetails() {

@@ -38,6 +38,16 @@ struct MusicScripting {
     end tell
     """
 
+    private static let airPlayDevicesScript = """
+    tell application "Music"
+        set devices to {}
+        repeat with device in AirPlay devices
+            set end of devices to {persistent ID of device, name of device, (kind of device as text), (available of device as text), (selected of device as text)}
+        end repeat
+        return devices
+    end tell
+    """
+
     var isMusicRunning: Bool {
         !NSRunningApplication.runningApplications(withBundleIdentifier: Self.bundleIdentifier).isEmpty
     }
@@ -64,6 +74,35 @@ struct MusicScripting {
     @discardableResult
     func setFavorite(_ isFavorite: Bool) -> Bool {
         run("tell application \"Music\" to set favorited of current track to \(isFavorite)") != nil
+    }
+
+    func airPlayDevices() -> [AirPlayDevice] {
+        guard let list = run(Self.airPlayDevicesScript), list.numberOfItems > 0 else {
+            return []
+        }
+        return (1...list.numberOfItems).compactMap { index in
+            guard let entry = list.atIndex(index), entry.numberOfItems > 0 else {
+                return nil
+            }
+            return AirPlayDevice(values: (1...entry.numberOfItems).map { entry.atIndex($0)?.stringValue })
+        }
+    }
+
+    func setAirPlayDevices(_ ids: [String]) {
+        let safeIDs = ids.filter { $0.allSatisfy(\.isHexDigit) }
+        guard !safeIDs.isEmpty else {
+            return
+        }
+        let idList = safeIDs.map { "\"\($0)\"" }.joined(separator: ", ")
+        run("""
+        tell application "Music"
+            set chosen to {}
+            repeat with device in AirPlay devices
+                if {persistent ID of device} is in {\(idList)} then set end of chosen to contents of device
+            end repeat
+            if chosen is not {} then set current AirPlay devices to chosen
+        end tell
+        """)
     }
 
     func setShuffle(_ isShuffled: Bool) {

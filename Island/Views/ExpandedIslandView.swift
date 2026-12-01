@@ -1,5 +1,4 @@
 import AppleMusic
-import AudioOutput
 import ClaudeCode
 import FileShelf
 import GitHub
@@ -39,7 +38,7 @@ struct ExpandedIslandView: View {
         switch page {
         case .music:
             AppleMusicExpandedView(player: model.player) {
-                AudioOutputMenu(controller: model.audioOutput)
+                SoundOutputMenu(audioOutput: model.audioOutput, player: model.player)
             }
         case .claudeCode:
             ClaudeCodeExpandedView(monitor: model.claudeCode)

@@ -2,7 +2,7 @@
 
 A dynamic island for the MacBook notch. It sits under the notch, expands on hover, and pages between modules with a two-finger horizontal swipe.
 
-- **Apple Music**: current track and artwork, a progress bar you can drag to seek, Favorites, shuffle and repeat, and the Mac's sound output. Visualizer and controls take the artwork's color.
+- **Apple Music**: current track and artwork, a progress bar you can drag to seek, Favorites, shuffle and repeat, and a sound output menu with the Mac's outputs and Music's AirPlay devices. Visualizer and controls take the artwork's color.
 - **Claude Code**: status of each session, with an alert when Claude needs your input or finishes.
 - **GitHub**: your open pull requests with CI status, and the reviews requested from you.
 - **Shelf**: start dragging files anywhere and drop them on Keep, AirDrop or Zip. Files dropped together stay together as a stack, and stacks clear themselves after a delay you choose.
