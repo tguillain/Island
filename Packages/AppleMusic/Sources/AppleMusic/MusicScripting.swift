@@ -24,6 +24,20 @@ struct MusicScripting {
     end tell
     """
 
+    private static let detailsScript = """
+    tell application "Music"
+        set positionText to ""
+        try
+            set positionText to (player position as text)
+        end try
+        set favoriteText to ""
+        try
+            set favoriteText to (favorited of current track as text)
+        end try
+        return {positionText, favoriteText, (shuffle enabled as text), (song repeat as text)}
+    end tell
+    """
+
     var isMusicRunning: Bool {
         !NSRunningApplication.runningApplications(withBundleIdentifier: Self.bundleIdentifier).isEmpty
     }
@@ -34,6 +48,30 @@ struct MusicScripting {
 
     func playerPosition() -> TimeInterval? {
         run("tell application \"Music\" to player position")?.doubleValue
+    }
+
+    func details() -> PlaybackDetails? {
+        guard let list = run(Self.detailsScript), list.numberOfItems > 0 else {
+            return nil
+        }
+        return PlaybackDetails(values: (1...list.numberOfItems).map { list.atIndex($0)?.stringValue })
+    }
+
+    func seek(to position: TimeInterval) {
+        run("tell application \"Music\" to set player position to \(String(format: "%.2f", max(position, 0)))")
+    }
+
+    @discardableResult
+    func setFavorite(_ isFavorite: Bool) -> Bool {
+        run("tell application \"Music\" to set favorited of current track to \(isFavorite)") != nil
+    }
+
+    func setShuffle(_ isShuffled: Bool) {
+        run("tell application \"Music\" to set shuffle enabled to \(isShuffled)")
+    }
+
+    func setRepeat(_ mode: RepeatMode) {
+        run("tell application \"Music\" to set song repeat to \(mode.rawValue)")
     }
 
     func currentArtwork() -> NSImage? {

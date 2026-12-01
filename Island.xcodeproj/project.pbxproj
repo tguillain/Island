@@ -13,6 +13,7 @@
 		A10000000000000000000104 /* LoopbackReceiver in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000204 /* LoopbackReceiver */; };
 		A10000000000000000000105 /* GitHub in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000205 /* GitHub */; };
 		A10000000000000000000106 /* FileShelf in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000206 /* FileShelf */; };
+		A10000000000000000000107 /* AudioOutput in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000207 /* AudioOutput */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -38,6 +39,7 @@
 				A10000000000000000000104 /* LoopbackReceiver in Frameworks */,
 				A10000000000000000000105 /* GitHub in Frameworks */,
 				A10000000000000000000106 /* FileShelf in Frameworks */,
+				A10000000000000000000107 /* AudioOutput in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -86,6 +88,7 @@
 				A10000000000000000000204 /* LoopbackReceiver */,
 				A10000000000000000000205 /* GitHub */,
 				A10000000000000000000206 /* FileShelf */,
+				A10000000000000000000207 /* AudioOutput */,
 			);
 			productName = Island;
 			productReference = A10000000000000000000301 /* Island.app */;
@@ -122,6 +125,7 @@
 				A10000000000000000001004 /* XCLocalSwiftPackageReference "Packages/LoopbackReceiver" */,
 				A10000000000000000001005 /* XCLocalSwiftPackageReference "Packages/GitHub" */,
 				A10000000000000000001006 /* XCLocalSwiftPackageReference "Packages/FileShelf" */,
+				A10000000000000000001007 /* XCLocalSwiftPackageReference "Packages/AudioOutput" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = A10000000000000000000603 /* Products */;
@@ -289,6 +293,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/FileShelf;
 		};
+		A10000000000000000001007 /* XCLocalSwiftPackageReference "Packages/AudioOutput" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/AudioOutput;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -321,6 +329,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A10000000000000000001006 /* XCLocalSwiftPackageReference "Packages/FileShelf" */;
 			productName = FileShelf;
+		};
+		A10000000000000000000207 /* AudioOutput */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A10000000000000000001007 /* XCLocalSwiftPackageReference "Packages/AudioOutput" */;
+			productName = AudioOutput;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

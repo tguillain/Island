@@ -1,5 +1,6 @@
 import AppKit
 import AppleMusic
+import AudioOutput
 import ClaudeCode
 import FileShelf
 import GitHub
@@ -18,6 +19,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let logger = Logger(subsystem: "com.tguillain.Island", category: "AppDelegate")
     private let settings = IslandSettings()
     private let player = AppleMusicPlayer()
+    private let audioOutput = AudioOutputController()
     private let claudeCode = ClaudeCodeMonitor()
     private let gitHub = GitHubMonitor()
     private let shelf = ShelfStore()
@@ -55,6 +57,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         launchAtLogin.enableOnFirstLaunch()
         player.start()
+        audioOutput.start()
         shelf.startExpiryTimer()
         applySettings()
         startFileDragMonitor()
@@ -71,6 +74,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         player.stop()
+        audioOutput.stop()
         gitHub.stop()
         fileDragMonitor?.stop()
         hookReceiver.stop()
@@ -142,6 +146,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let model = IslandModel(
             geometry: NotchGeometry(screen: screen),
             player: player,
+            audioOutput: audioOutput,
             claudeCode: claudeCode,
             gitHub: gitHub,
             shelf: shelf,

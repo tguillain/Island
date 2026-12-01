@@ -1,5 +1,6 @@
 import AppKit
 import AppleMusic
+import AudioOutput
 import ClaudeCode
 import FileShelf
 import GitHub
@@ -29,6 +30,7 @@ final class IslandModel {
 
     let geometry: NotchGeometry
     let player: AppleMusicPlayer
+    let audioOutput: AudioOutputController
     let claudeCode: ClaudeCodeMonitor
     let gitHub: GitHubMonitor
     let shelf: ShelfStore
@@ -46,6 +48,7 @@ final class IslandModel {
     init(
         geometry: NotchGeometry,
         player: AppleMusicPlayer,
+        audioOutput: AudioOutputController,
         claudeCode: ClaudeCodeMonitor,
         gitHub: GitHubMonitor,
         shelf: ShelfStore,
@@ -53,6 +56,7 @@ final class IslandModel {
     ) {
         self.geometry = geometry
         self.player = player
+        self.audioOutput = audioOutput
         self.claudeCode = claudeCode
         self.gitHub = gitHub
         self.shelf = shelf

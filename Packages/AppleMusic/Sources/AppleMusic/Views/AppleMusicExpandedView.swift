@@ -1,22 +1,27 @@
 import SwiftUI
 
-public struct AppleMusicExpandedView: View {
+public struct AppleMusicExpandedView<Accessory: View>: View {
     private let player: AppleMusicPlayer
+    private let accessory: Accessory
 
-    public init(player: AppleMusicPlayer) {
+    public init(player: AppleMusicPlayer, @ViewBuilder accessory: () -> Accessory) {
         self.player = player
+        self.accessory = accessory()
     }
 
     public var body: some View {
-        if let track = player.track, player.hasActivity {
-            VStack(spacing: 10) {
-                header(track)
-                PlaybackProgressView(player: player, duration: track.duration)
-                controls
+        Group {
+            if let track = player.track, player.hasActivity {
+                VStack(spacing: 8) {
+                    header(track)
+                    PlaybackProgressView(player: player, duration: track.duration)
+                    PlaybackControls(player: player, accessory: accessory)
+                }
+            } else {
+                idle
             }
-        } else {
-            idle
         }
+        .onAppear(perform: player.refreshDetails)
     }
 
     private func header(_ track: Track) -> some View {
@@ -32,28 +37,24 @@ public struct AppleMusicExpandedView: View {
             }
             .lineLimit(1)
             Spacer(minLength: 8)
-            EqualizerBars(player: player)
+            favoriteButton
         }
     }
 
-    private var controls: some View {
-        HStack(spacing: 32) {
-            controlButton(symbol: "backward.fill", label: "Previous track", action: player.previousTrack)
-            controlButton(symbol: player.isPlaying ? "pause.fill" : "play.fill", label: "Play or pause", action: player.togglePlayPause)
-            controlButton(symbol: "forward.fill", label: "Next track", action: player.nextTrack)
-        }
-    }
-
-    private func controlButton(symbol: String, label: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .font(.system(size: 18))
-                .foregroundStyle(.white)
-                .frame(width: 32, height: 28)
+    private var favoriteButton: some View {
+        let isFavorite = player.isFavorite == true
+        return Button(action: player.toggleFavorite) {
+            Image(systemName: isFavorite ? "star.fill" : "star")
+                .font(.system(size: 17))
+                .foregroundStyle(isFavorite ? (player.artworkAccentColor ?? .white) : .white.opacity(0.5))
+                .symbolEffect(.bounce, value: isFavorite)
+                .frame(width: 30, height: 30)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(label)
+        .disabled(player.isFavorite == nil)
+        .help(isFavorite ? "Remove from Favorites" : "Add to Favorites")
+        .accessibilityLabel(isFavorite ? "Remove from Favorites" : "Add to Favorites")
     }
 
     private var idle: some View {
@@ -65,5 +66,11 @@ public struct AppleMusicExpandedView: View {
         }
         .foregroundStyle(MusicPalette.secondaryText)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+public extension AppleMusicExpandedView where Accessory == EmptyView {
+    init(player: AppleMusicPlayer) {
+        self.init(player: player) { EmptyView() }
     }
 }

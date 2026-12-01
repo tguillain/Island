@@ -7,6 +7,9 @@ public final class AppleMusicPlayer {
     public private(set) var state: PlaybackState = .stopped
     public private(set) var track: Track?
     public private(set) var artwork: NSImage?
+    public private(set) var isFavorite: Bool?
+    public private(set) var isShuffled = false
+    public private(set) var repeatMode: RepeatMode = .off
     @ObservationIgnored public var findsMissingArtwork = true
     private(set) var artworkAccent: RGBColor?
     private var anchorPosition: TimeInterval = 0
@@ -66,6 +69,36 @@ public final class AppleMusicPlayer {
         scripting.send(.previousTrack)
     }
 
+    public func seek(to position: TimeInterval) {
+        let clamped = min(max(position, 0), track?.duration ?? position)
+        scripting.seek(to: clamped)
+        anchor(at: clamped)
+    }
+
+    public func toggleFavorite() {
+        let target = !(isFavorite ?? false)
+        if scripting.setFavorite(target) {
+            isFavorite = target
+        }
+    }
+
+    public func toggleShuffle() {
+        isShuffled.toggle()
+        scripting.setShuffle(isShuffled)
+    }
+
+    public func cycleRepeatMode() {
+        repeatMode = repeatMode.next
+        scripting.setRepeat(repeatMode)
+    }
+
+    public func refreshDetails() {
+        guard hasActivity, let details = scripting.details() else {
+            return
+        }
+        apply(details)
+    }
+
     private func apply(_ info: PlayerInfo) {
         let trackChanged = info.track != track
         state = info.state
@@ -75,7 +108,11 @@ public final class AppleMusicPlayer {
             display(nil)
             return
         }
-        anchor(at: scripting.playerPosition() ?? 0)
+        if let details = scripting.details() {
+            apply(details)
+        } else {
+            anchor(at: scripting.playerPosition() ?? 0)
+        }
         if trackChanged || artwork == nil {
             loadArtwork(for: track)
         }
@@ -90,7 +127,17 @@ public final class AppleMusicPlayer {
         anchor(at: snapshot.position)
         if let track = snapshot.info.track, hasActivity {
             loadArtwork(for: track)
+            refreshDetails()
         }
+    }
+
+    private func apply(_ details: PlaybackDetails) {
+        if let position = details.position {
+            anchor(at: position)
+        }
+        isFavorite = details.isFavorite
+        isShuffled = details.isShuffled ?? isShuffled
+        repeatMode = details.repeatMode ?? repeatMode
     }
 
     private func loadArtwork(for track: Track) {
