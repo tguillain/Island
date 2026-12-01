@@ -1,0 +1,48 @@
+# Island
+
+A dynamic island for the MacBook notch. It sits under the notch, expands on hover, and pages between modules with a two-finger horizontal swipe.
+
+- **Apple Music**: current track, artwork, progress and playback controls. Visualizer and progress bar take the artwork's color.
+- **Claude Code**: status of each session, with an alert when Claude needs your input or finishes.
+- **GitHub**: your open pull requests with CI status, and the reviews requested from you.
+
+## Requirements
+
+- macOS 14 or later, ideally on a Mac with a notch
+- Xcode 16 or later, selected as the active developer directory (`sudo xcode-select -s /Applications/Xcode.app`). The Command Line Tools alone can't run the tests.
+- [GitHub CLI](https://cli.github.com), signed in with `gh auth login`, for the GitHub module
+
+## Build and run
+
+Open `Island.xcodeproj` in Xcode and run the `Island` scheme, or from the terminal:
+
+```bash
+xcodebuild -project Island.xcodeproj -scheme Island -configuration Debug -derivedDataPath build build
+open build/Build/Products/Debug/Island.app
+```
+
+Island has no Dock icon. Right-click the island and choose **Quit Island** to quit.
+
+On first use, macOS asks to let Island control Music. The app is signed ad hoc, so this prompt can come back after a rebuild.
+
+## Connect Claude Code
+
+Island listens for Claude Code hook events on `127.0.0.1:47823`. Add this command to the `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `Notification`, `Stop` and `SessionEnd` hooks in `~/.claude/settings.json`:
+
+```bash
+curl -s -m 1 -o /dev/null -X POST -H 'Content-Type: application/json' -H 'Expect:' --data-binary @- http://127.0.0.1:47823/claude-code/events || true
+```
+
+For `PreToolUse` and `PostToolUse`, set the matcher to `*`. When Island isn't running, the command fails silently in under a second.
+
+## Test
+
+Each module in `Packages/` is a Swift package with its own tests. To run them without changing `xcode-select`, prefix the command with `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`.
+
+```bash
+for package in Packages/*/; do (cd "$package" && swift test); done
+```
+
+## Privacy
+
+For streamed tracks with no local artwork, Island sends the artist and album name to the public iTunes Search API to fetch the cover. GitHub data goes through your local `gh` session; Island stores no token.
