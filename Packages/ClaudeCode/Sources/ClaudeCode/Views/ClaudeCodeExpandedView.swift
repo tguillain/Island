@@ -19,7 +19,7 @@ public struct ClaudeCodeExpandedView: View {
                         if index > 0 {
                             ClaudeCodePalette.divider.frame(height: 0.5)
                         }
-                        SessionRow(session: session, now: context.date)
+                        SessionRow(session: session, now: context.date, onSelect: monitor.canFocus(session) ? { monitor.focus(session) } : nil)
                     }
                     Spacer(minLength: 0)
                 }

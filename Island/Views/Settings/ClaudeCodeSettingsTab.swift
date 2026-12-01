@@ -41,7 +41,7 @@ struct ClaudeCodeSettingsTab: View {
             return "Installed for all \(ClaudeCodeHooks.events.count) events"
         }
         if missingEvents.count == ClaudeCodeHooks.events.count {
-            return "Not installed"
+            return "Not installed or out of date"
         }
         return "Missing: \(missingEvents.joined(separator: ", "))"
     }

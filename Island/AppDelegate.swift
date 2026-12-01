@@ -24,7 +24,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard request.method == "POST", request.path == ClaudeCodeHooks.eventsPath else {
             return
         }
-        claudeCode.ingest(request.body)
+        claudeCode.ingest(request.body, hostHeader: request.header(ClaudeCodeHooks.hostHeaderName))
     }
     private lazy var settingsWindow = SettingsWindowController(
         tabs: SettingsTabs.make(settings: settings, launchAtLogin: launchAtLogin, gitHub: gitHub)

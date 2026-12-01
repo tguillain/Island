@@ -11,7 +11,7 @@ struct SessionBoard: Sendable, Equatable {
         sessionsByID.values.sorted { $0.lastActivity > $1.lastActivity }
     }
 
-    mutating func apply(_ event: HookEvent, at date: Date) -> ClaudeCodeAlert? {
+    mutating func apply(_ event: HookEvent, hostBundleIdentifier: String? = nil, at date: Date) -> ClaudeCodeAlert? {
         pruneSessions(inactiveSince: date.addingTimeInterval(-Self.retention))
         guard let kind = event.kind else {
             return nil
@@ -24,10 +24,14 @@ struct SessionBoard: Sendable, Equatable {
             id: event.sessionID,
             projectName: Self.projectName(from: event.workingDirectory),
             status: .idle,
-            lastActivity: date
+            lastActivity: date,
+            hostBundleIdentifier: nil
         )
         if event.workingDirectory != nil {
             session.projectName = Self.projectName(from: event.workingDirectory)
+        }
+        if let hostBundleIdentifier {
+            session.hostBundleIdentifier = hostBundleIdentifier
         }
         let previousStatus = session.status
         guard kind != .notification || previousStatus.isActive else {

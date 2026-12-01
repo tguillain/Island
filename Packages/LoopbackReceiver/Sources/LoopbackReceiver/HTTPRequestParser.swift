@@ -3,7 +3,12 @@ import Foundation
 public struct LoopbackRequest: Sendable, Equatable {
     public let method: String
     public let path: String
+    public let headers: [String: String]
     public let body: Data
+
+    public func header(_ name: String) -> String? {
+        headers[name.lowercased()]
+    }
 }
 
 enum HTTPParseResult: Equatable {
@@ -32,7 +37,8 @@ enum HTTPRequestParser {
         guard requestLine.count == 3 else {
             return .invalid
         }
-        let contentLength = lines.dropFirst().lazy.compactMap(contentLength(fromHeaderLine:)).first ?? 0
+        let headers = Dictionary(lines.dropFirst().compactMap(header(fromLine:)), uniquingKeysWith: { first, _ in first })
+        let contentLength = headers["content-length"].flatMap(Int.init) ?? 0
         let body = buffer[headerEnd.upperBound...]
         guard body.count >= contentLength else {
             return .incomplete
@@ -40,16 +46,17 @@ enum HTTPRequestParser {
         let request = LoopbackRequest(
             method: String(requestLine[0]),
             path: String(requestLine[1]),
+            headers: headers,
             body: Data(body.prefix(contentLength))
         )
         return .complete(request)
     }
 
-    private static func contentLength(fromHeaderLine line: String) -> Int? {
-        let parts = line.split(separator: ":", maxSplits: 1)
-        guard parts.count == 2, parts[0].trimmingCharacters(in: .whitespaces).lowercased() == "content-length" else {
+    private static func header(fromLine line: String) -> (String, String)? {
+        let parts = line.split(separator: ":", maxSplits: 1, omittingEmptySubsequences: false)
+        guard parts.count == 2 else {
             return nil
         }
-        return Int(parts[1].trimmingCharacters(in: .whitespaces))
+        return (parts[0].trimmingCharacters(in: .whitespaces).lowercased(), parts[1].trimmingCharacters(in: .whitespaces))
     }
 }

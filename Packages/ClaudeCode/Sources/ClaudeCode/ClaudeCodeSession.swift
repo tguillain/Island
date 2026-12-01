@@ -34,6 +34,7 @@ public struct ClaudeCodeSession: Identifiable, Sendable, Equatable {
     public internal(set) var projectName: String
     public internal(set) var status: SessionStatus
     public internal(set) var lastActivity: Date
+    public internal(set) var hostBundleIdentifier: String?
 }
 
 public struct ClaudeCodeAlert: Sendable, Equatable {

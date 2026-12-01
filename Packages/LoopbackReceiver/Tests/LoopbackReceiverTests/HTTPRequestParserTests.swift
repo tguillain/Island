@@ -8,10 +8,28 @@ struct HTTPRequestParserTests {
         return Data("POST /claude-code/events HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Length: \(length)\r\n\r\n\(body)".utf8)
     }
 
-    @Test func parsesCompleteRequest() {
+    @Test func parsesCompleteRequest() throws {
         let result = HTTPRequestParser.parse(Self.request(body: #"{"a":1}"#))
 
-        #expect(result == .complete(LoopbackRequest(method: "POST", path: "/claude-code/events", body: Data(#"{"a":1}"#.utf8))))
+        guard case .complete(let request) = result else {
+            Issue.record("Expected a complete request, got \(result)")
+            return
+        }
+        #expect(request.method == "POST")
+        #expect(request.path == "/claude-code/events")
+        #expect(request.body == Data(#"{"a":1}"#.utf8))
+        #expect(request.header("Host") == "127.0.0.1")
+    }
+
+    @Test func readsHeadersCaseInsensitivelyAndKeepsEmptyValues() throws {
+        let data = Data("POST / HTTP/1.1\r\nX-Island-Host: com.apple.Terminal\r\nX-Empty:\r\nContent-Length: 0\r\n\r\n".utf8)
+
+        guard case .complete(let request) = HTTPRequestParser.parse(data) else {
+            Issue.record("Expected a complete request")
+            return
+        }
+        #expect(request.header("x-island-host") == "com.apple.Terminal")
+        #expect(request.header("X-Empty") == "")
     }
 
     @Test func waitsForMissingHeadersAndBody() {
@@ -22,7 +40,7 @@ struct HTTPRequestParserTests {
     @Test func treatsMissingContentLengthAsEmptyBody() {
         let result = HTTPRequestParser.parse(Data("GET /health HTTP/1.1\r\n\r\n".utf8))
 
-        #expect(result == .complete(LoopbackRequest(method: "GET", path: "/health", body: Data())))
+        #expect(result == .complete(LoopbackRequest(method: "GET", path: "/health", headers: [:], body: Data())))
     }
 
     @Test func rejectsMalformedRequestLine() {

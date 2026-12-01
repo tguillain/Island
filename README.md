@@ -37,10 +37,10 @@ On first use, macOS asks to let Island control Music. The app is signed ad hoc, 
 Island listens for Claude Code hook events on `127.0.0.1:47823`. Add this command to the `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `Notification`, `Stop` and `SessionEnd` hooks in `~/.claude/settings.json`:
 
 ```bash
-curl -s -m 1 -o /dev/null -X POST -H 'Content-Type: application/json' -H 'Expect:' --data-binary @- http://127.0.0.1:47823/claude-code/events || true
+curl -s -m 1 -o /dev/null -X POST -H 'Content-Type: application/json' -H 'Expect:' -H "X-Island-Host: ${__CFBundleIdentifier:-$TERM_PROGRAM}" --data-binary @- http://127.0.0.1:47823/claude-code/events || true
 ```
 
-For `PreToolUse` and `PostToolUse`, set the matcher to `*`. When Island isn't running, the command fails silently in under a second.
+For `PreToolUse` and `PostToolUse`, set the matcher to `*`. The `X-Island-Host` header tells Island which app runs the session, so clicking it in the island brings that app to the front. **Settings › Claude Code** shows whether the hooks are installed and up to date. When Island isn't running, the command fails silently in under a second.
 
 ## Test
 

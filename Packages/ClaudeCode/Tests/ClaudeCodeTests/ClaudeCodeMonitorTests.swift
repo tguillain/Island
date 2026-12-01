@@ -34,6 +34,17 @@ struct ClaudeCodeMonitorTests {
         #expect(monitor.headline == .needsInput)
     }
 
+    @Test func remembersTheHostApplication() {
+        let monitor = ClaudeCodeMonitor()
+
+        monitor.ingest(Self.payload(#"{"hook_event_name":"UserPromptSubmit","session_id":"a"}"#), hostHeader: "Apple_Terminal")
+        monitor.ingest(Self.payload(#"{"hook_event_name":"Stop","session_id":"a"}"#), hostHeader: "")
+
+        let session = monitor.sessions.first
+        #expect(session?.hostBundleIdentifier == "com.apple.Terminal")
+        #expect(session.map(monitor.canFocus) == true)
+    }
+
     @Test func rejectsMalformedPayloads() {
         let monitor = ClaudeCodeMonitor()
 
