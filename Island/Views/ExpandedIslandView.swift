@@ -9,7 +9,7 @@ struct ExpandedIslandView: View {
     var body: some View {
         VStack(spacing: 0) {
             topBand
-            IslandPager(page: model.page) { page in
+            IslandPager(pages: model.pages, page: model.page) { page in
                 content(for: page)
             }
             .padding(.horizontal, 20)
@@ -20,7 +20,7 @@ struct ExpandedIslandView: View {
 
     private var topBand: some View {
         HStack(spacing: 0) {
-            PageIndicatorBar(selection: model.page, unseenPages: model.unseenPages, onSelect: model.select)
+            PageIndicatorBar(pages: model.pages, selection: model.page, unseenPages: model.unseenPages, onSelect: model.select)
                 .frame(width: model.earWidth)
             Spacer(minLength: model.geometry.notchSize.width)
             Text(model.page.title)

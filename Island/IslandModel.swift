@@ -21,24 +21,39 @@ final class IslandModel {
     static let expandedContentHeight: CGFloat = 150
     static let alertContentHeight: CGFloat = 58
     static let collapseDelay: Duration = .milliseconds(250)
-    static let alertDuration: Duration = .seconds(4)
 
     let geometry: NotchGeometry
     let player: AppleMusicPlayer
     let claudeCode: ClaudeCodeMonitor
     let gitHub: GitHubMonitor
+    let settings: IslandSettings
     private(set) var isExpanded = false
-    private(set) var page: IslandPage = .music
+    private var selectedPage: IslandPage = .music
     private(set) var alert: IslandAlert?
     private(set) var unseenPages: Set<IslandPage> = []
-    @ObservationIgnored private var collapseTask: Task<Void, Never>?
+    @ObservationIgnored private var hoverTask: Task<Void, Never>?
     @ObservationIgnored private var alertTask: Task<Void, Never>?
 
-    init(geometry: NotchGeometry, player: AppleMusicPlayer, claudeCode: ClaudeCodeMonitor, gitHub: GitHubMonitor) {
+    init(
+        geometry: NotchGeometry,
+        player: AppleMusicPlayer,
+        claudeCode: ClaudeCodeMonitor,
+        gitHub: GitHubMonitor,
+        settings: IslandSettings
+    ) {
         self.geometry = geometry
         self.player = player
         self.claudeCode = claudeCode
         self.gitHub = gitHub
+        self.settings = settings
+    }
+
+    var pages: [IslandPage] {
+        settings.enabledPages
+    }
+
+    var page: IslandPage {
+        pages.contains(selectedPage) ? selectedPage : pages.first ?? selectedPage
     }
 
     var presentation: IslandPresentation {
@@ -52,15 +67,15 @@ final class IslandModel {
     }
 
     var showsMusicActivity: Bool {
-        player.hasActivity
+        settings.showsAppleMusic && player.hasActivity
     }
 
     var showsClaudeCodeActivity: Bool {
-        claudeCode.headline != nil
+        settings.showsClaudeCode && claudeCode.headline != nil
     }
 
     var showsGitHubActivity: Bool {
-        gitHub.headline != nil
+        settings.showsGitHub && gitHub.headline != nil
     }
 
     var showsCompactActivity: Bool {
@@ -105,17 +120,18 @@ final class IslandModel {
     }
 
     func pointerChanged(isInside: Bool) {
-        collapseTask?.cancel()
-        if isInside {
-            expand()
+        hoverTask?.cancel()
+        let delay = isInside ? Duration.milliseconds(Int(settings.openDelayMilliseconds)) : Self.collapseDelay
+        guard delay > .zero else {
+            setExpanded(isInside)
             return
         }
-        collapseTask = Task { [weak self] in
-            try? await Task.sleep(for: Self.collapseDelay)
+        hoverTask = Task { [weak self] in
+            try? await Task.sleep(for: delay)
             guard !Task.isCancelled else {
                 return
             }
-            self?.isExpanded = false
+            self?.setExpanded(isInside)
         }
     }
 
@@ -123,22 +139,25 @@ final class IslandModel {
         guard isExpanded else {
             return
         }
-        select(page.moved(direction))
+        select(page.moved(direction, within: pages))
     }
 
     func select(_ page: IslandPage) {
-        self.page = page
+        selectedPage = page
         unseenPages.remove(page)
     }
 
     func present(_ alert: IslandAlert) {
+        guard settings.showsAlerts, settings.isEnabled(alert.page) else {
+            return
+        }
         if !(isExpanded && page == alert.page) {
             unseenPages.insert(alert.page)
         }
         self.alert = alert
         alertTask?.cancel()
         alertTask = Task { [weak self] in
-            try? await Task.sleep(for: Self.alertDuration)
+            try? await Task.sleep(for: .seconds(self?.settings.alertSeconds ?? 4))
             guard !Task.isCancelled, self?.alert?.id == alert.id else {
                 return
             }
@@ -146,9 +165,13 @@ final class IslandModel {
         }
     }
 
-    private func expand() {
+    private func setExpanded(_ expanded: Bool) {
+        guard expanded else {
+            isExpanded = false
+            return
+        }
         if let alert {
-            page = alert.page
+            selectedPage = alert.page
             self.alert = nil
         }
         isExpanded = true

@@ -4,24 +4,32 @@ import ClaudeCode
 import GitHub
 import LoopbackReceiver
 import NotchPanel
+import Observation
 import os
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    static let hookPort: UInt16 = 47823
-    static let claudeCodeEventsPath = "/claude-code/events"
+    private struct GitHubPolling: Equatable {
+        let isEnabled: Bool
+        let refreshSeconds: Int
+    }
 
     private let logger = Logger(subsystem: "com.tguillain.Island", category: "AppDelegate")
+    private let settings = IslandSettings()
     private let player = AppleMusicPlayer()
     private let claudeCode = ClaudeCodeMonitor()
     private let gitHub = GitHubMonitor()
     private let launchAtLogin = LaunchAtLogin()
-    private lazy var hookReceiver = LoopbackHTTPReceiver(port: Self.hookPort) { [claudeCode] request in
-        guard request.method == "POST", request.path == Self.claudeCodeEventsPath else {
+    private lazy var hookReceiver = LoopbackHTTPReceiver(port: ClaudeCodeHooks.port) { [claudeCode] request in
+        guard request.method == "POST", request.path == ClaudeCodeHooks.eventsPath else {
             return
         }
         claudeCode.ingest(request.body)
     }
+    private lazy var settingsWindow = SettingsWindowController { [settings, launchAtLogin, gitHub] in
+        SettingsView(settings: settings, launchAtLogin: launchAtLogin, gitHub: gitHub)
+    }
+    private var appliedGitHubPolling: GitHubPolling?
     private var model: IslandModel?
     private var panel: NotchPanelWindow?
     private var pointerTracker: PointerTracker?
@@ -31,7 +39,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         launchAtLogin.enableOnFirstLaunch()
         player.start()
-        gitHub.start()
+        applySettings()
         startHookReceiver()
         installIsland()
         screenObserver = NotificationCenter.default.addObserver(
@@ -50,6 +58,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         tearDownIsland()
     }
 
+    private func applySettings() {
+        withObservationTracking {
+            player.findsMissingArtwork = settings.findsMissingArtwork
+            applyGitHubPolling(GitHubPolling(isEnabled: settings.showsGitHub, refreshSeconds: settings.gitHubRefreshSeconds))
+        } onChange: { [weak self] in
+            Task { @MainActor in
+                self?.applySettings()
+            }
+        }
+    }
+
+    private func applyGitHubPolling(_ polling: GitHubPolling) {
+        guard polling != appliedGitHubPolling else {
+            return
+        }
+        appliedGitHubPolling = polling
+        gitHub.refreshInterval = .seconds(polling.refreshSeconds)
+        if polling.isEnabled {
+            gitHub.start()
+        } else {
+            gitHub.stop()
+        }
+    }
+
     private func startHookReceiver() {
         do {
             try hookReceiver.start()
@@ -63,9 +95,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard let screen = NSScreen.screens.first(where: { $0.safeAreaInsets.top > 0 }) ?? NSScreen.main else {
             return
         }
-        let model = IslandModel(geometry: NotchGeometry(screen: screen), player: player, claudeCode: claudeCode, gitHub: gitHub)
-        let panel = NotchPanelWindow(frame: model.canvasFrame) { [launchAtLogin] in
-            IslandView(model: model, launchAtLogin: launchAtLogin)
+        let model = IslandModel(
+            geometry: NotchGeometry(screen: screen),
+            player: player,
+            claudeCode: claudeCode,
+            gitHub: gitHub,
+            settings: settings
+        )
+        let panel = NotchPanelWindow(frame: model.canvasFrame) {
+            IslandView(model: model) { [weak self] in
+                self?.settingsWindow.show()
+            }
         }
         let pointerTracker = PointerTracker(hitRect: { model.hitRect }) { [weak panel] isInside in
             panel?.ignoresMouseEvents = !isInside

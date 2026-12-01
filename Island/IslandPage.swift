@@ -31,8 +31,11 @@ enum IslandPage: Int, CaseIterable, Identifiable {
         }
     }
 
-    func moved(_ direction: SwipeDirection) -> IslandPage {
-        let offset = direction == .next ? 1 : -1
-        return IslandPage(rawValue: rawValue + offset) ?? self
+    func moved(_ direction: SwipeDirection, within pages: [IslandPage]) -> IslandPage {
+        guard let index = pages.firstIndex(of: self) else {
+            return pages.first ?? self
+        }
+        let target = index + (direction == .next ? 1 : -1)
+        return pages.indices.contains(target) ? pages[target] : self
     }
 }

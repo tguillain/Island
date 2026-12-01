@@ -7,6 +7,7 @@ public final class AppleMusicPlayer {
     public private(set) var state: PlaybackState = .stopped
     public private(set) var track: Track?
     public private(set) var artwork: NSImage?
+    @ObservationIgnored public var findsMissingArtwork = true
     private(set) var artworkAccent: RGBColor?
     private var anchorPosition: TimeInterval = 0
     private var anchorDate = Date()
@@ -100,7 +101,7 @@ public final class AppleMusicPlayer {
         }
         let cacheKey = Self.catalogCacheKey(for: track)
         display(catalogArtworkCache[cacheKey])
-        guard artwork == nil else {
+        guard artwork == nil, findsMissingArtwork else {
             return
         }
         artworkTask = Task { [weak self, catalogLoader] in

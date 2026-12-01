@@ -1,0 +1,94 @@
+import Foundation
+import Observation
+
+@MainActor
+@Observable
+final class IslandSettings {
+    static let gitHubRefreshChoices = [30, 60, 120, 300]
+
+    private enum Key {
+        static let showsAppleMusic = "showsAppleMusic"
+        static let showsClaudeCode = "showsClaudeCode"
+        static let showsGitHub = "showsGitHub"
+        static let findsMissingArtwork = "findsMissingArtwork"
+        static let showsAlerts = "showsAlerts"
+        static let alertSeconds = "alertSeconds"
+        static let openDelayMilliseconds = "openDelayMilliseconds"
+        static let gitHubRefreshSeconds = "gitHubRefreshSeconds"
+    }
+
+    @ObservationIgnored private let defaults: UserDefaults
+
+    var showsAppleMusic: Bool {
+        didSet { defaults.set(showsAppleMusic, forKey: Key.showsAppleMusic) }
+    }
+
+    var showsClaudeCode: Bool {
+        didSet { defaults.set(showsClaudeCode, forKey: Key.showsClaudeCode) }
+    }
+
+    var showsGitHub: Bool {
+        didSet { defaults.set(showsGitHub, forKey: Key.showsGitHub) }
+    }
+
+    var findsMissingArtwork: Bool {
+        didSet { defaults.set(findsMissingArtwork, forKey: Key.findsMissingArtwork) }
+    }
+
+    var showsAlerts: Bool {
+        didSet { defaults.set(showsAlerts, forKey: Key.showsAlerts) }
+    }
+
+    var alertSeconds: Double {
+        didSet { defaults.set(alertSeconds, forKey: Key.alertSeconds) }
+    }
+
+    var openDelayMilliseconds: Double {
+        didSet { defaults.set(openDelayMilliseconds, forKey: Key.openDelayMilliseconds) }
+    }
+
+    var gitHubRefreshSeconds: Int {
+        didSet { defaults.set(gitHubRefreshSeconds, forKey: Key.gitHubRefreshSeconds) }
+    }
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        defaults.register(defaults: [
+            Key.showsAppleMusic: true,
+            Key.showsClaudeCode: true,
+            Key.showsGitHub: true,
+            Key.findsMissingArtwork: true,
+            Key.showsAlerts: true,
+            Key.alertSeconds: 4.0,
+            Key.openDelayMilliseconds: 0.0,
+            Key.gitHubRefreshSeconds: 60,
+        ])
+        showsAppleMusic = defaults.bool(forKey: Key.showsAppleMusic)
+        showsClaudeCode = defaults.bool(forKey: Key.showsClaudeCode)
+        showsGitHub = defaults.bool(forKey: Key.showsGitHub)
+        findsMissingArtwork = defaults.bool(forKey: Key.findsMissingArtwork)
+        showsAlerts = defaults.bool(forKey: Key.showsAlerts)
+        alertSeconds = defaults.double(forKey: Key.alertSeconds)
+        openDelayMilliseconds = defaults.double(forKey: Key.openDelayMilliseconds)
+        gitHubRefreshSeconds = defaults.integer(forKey: Key.gitHubRefreshSeconds)
+    }
+
+    var enabledPages: [IslandPage] {
+        IslandPage.allCases.filter(isEnabled)
+    }
+
+    func isEnabled(_ page: IslandPage) -> Bool {
+        switch page {
+        case .music:
+            showsAppleMusic
+        case .claudeCode:
+            showsClaudeCode
+        case .github:
+            showsGitHub
+        }
+    }
+
+    func isLastEnabled(_ page: IslandPage) -> Bool {
+        enabledPages == [page]
+    }
+}

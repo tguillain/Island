@@ -3,13 +3,14 @@ import SwiftUI
 struct PageIndicatorBar: View {
     private static let badgeColor = Color(red: 0.94, green: 0.62, blue: 0.15)
 
+    let pages: [IslandPage]
     let selection: IslandPage
     let unseenPages: Set<IslandPage>
     let onSelect: (IslandPage) -> Void
 
     var body: some View {
         HStack(spacing: 10) {
-            ForEach(IslandPage.allCases) { page in
+            ForEach(pages) { page in
                 let isSelected = page == selection
                 Button {
                     onSelect(page)

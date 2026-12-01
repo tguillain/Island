@@ -33,7 +33,7 @@ struct GitHubMonitorTests {
         let secondInterval = await monitor.refresh()
         #expect(monitor.headline == .failing)
         #expect(alerts.map(\.kind) == [.ciFailed])
-        #expect(secondInterval == GitHubMonitor.idleInterval)
+        #expect(secondInterval == GitHubMonitor.defaultRefreshInterval)
     }
 
     @Test func reportsMissingCLI() async {

@@ -16,11 +16,12 @@ public enum GitHubHeadline: Sendable, Equatable {
 @MainActor
 @Observable
 public final class GitHubMonitor {
-    static let idleInterval: Duration = .seconds(60)
+    static let defaultRefreshInterval: Duration = .seconds(60)
     static let activeInterval: Duration = .seconds(20)
 
     public private(set) var pullRequests: [PullRequestSummary] = []
     public private(set) var availability: GitHubAvailability = .loading
+    @ObservationIgnored public var refreshInterval: Duration = GitHubMonitor.defaultRefreshInterval
     @ObservationIgnored public var onAlert: (@MainActor (GitHubAlert) -> Void)?
     @ObservationIgnored private let source: any ActivitySource
     @ObservationIgnored private var pollTask: Task<Void, Never>?
@@ -59,6 +60,12 @@ public final class GitHubMonitor {
         }
     }
 
+    public func refreshNow() {
+        Task { [weak self] in
+            await self?.refresh()
+        }
+    }
+
     public func stop() {
         pollTask?.cancel()
         pollTask = nil
@@ -73,7 +80,7 @@ public final class GitHubMonitor {
             availability = .unavailable(Self.message(for: error))
         }
         let hasRunningChecks = pullRequests.contains { $0.ciState == .running }
-        return hasRunningChecks ? Self.activeInterval : Self.idleInterval
+        return hasRunningChecks ? min(Self.activeInterval, refreshInterval) : refreshInterval
     }
 
     private func apply(_ current: [PullRequestSummary]) {
