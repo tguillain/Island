@@ -30,6 +30,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         tabs: SettingsTabs.make(settings: settings, launchAtLogin: launchAtLogin, gitHub: gitHub)
     )
     private var appliedGitHubPolling: GitHubPolling?
+    private var appliedScreenSelection: ScreenSelection?
     private var model: IslandModel?
     private var panel: NotchPanelWindow?
     private var pointerTracker: PointerTracker?
@@ -62,6 +63,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         withObservationTracking {
             player.findsMissingArtwork = settings.findsMissingArtwork
             applyGitHubPolling(GitHubPolling(isEnabled: settings.showsGitHub, refreshSeconds: settings.gitHubRefreshSeconds))
+            applyScreenSelection(settings.screenSelection)
         } onChange: { [weak self] in
             Task { @MainActor in
                 self?.applySettings()
@@ -82,6 +84,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    private func applyScreenSelection(_ selection: ScreenSelection) {
+        guard selection != appliedScreenSelection else {
+            return
+        }
+        let isInitialSelection = appliedScreenSelection == nil
+        appliedScreenSelection = selection
+        if !isInitialSelection {
+            installIsland()
+        }
+    }
+
     private func startHookReceiver() {
         do {
             try hookReceiver.start()
@@ -92,7 +105,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func installIsland() {
         tearDownIsland()
-        guard let screen = NSScreen.screens.first(where: { $0.safeAreaInsets.top > 0 }) ?? NSScreen.main else {
+        guard let screen = NSScreen.screen(for: settings.screenSelection) else {
             return
         }
         let model = IslandModel(

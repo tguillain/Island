@@ -12,6 +12,14 @@ struct GeneralSettingsTab: View {
                     set: { launchAtLogin.setEnabled($0) }
                 ))
             }
+            Section {
+                DisplayPicker(settings: settings)
+            } header: {
+                Text("Display")
+            } footer: {
+                Text("Automatic uses the display with a notch, or the main display when none has one.")
+                    .foregroundStyle(.secondary)
+            }
             Section("Hover") {
                 LabeledContent("Open delay") {
                     HStack {

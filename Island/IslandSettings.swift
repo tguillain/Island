@@ -1,4 +1,5 @@
 import Foundation
+import NotchPanel
 import Observation
 
 @MainActor
@@ -15,6 +16,7 @@ final class IslandSettings {
         static let alertSeconds = "alertSeconds"
         static let openDelayMilliseconds = "openDelayMilliseconds"
         static let gitHubRefreshSeconds = "gitHubRefreshSeconds"
+        static let screenSelection = "screenSelection"
     }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -51,6 +53,10 @@ final class IslandSettings {
         didSet { defaults.set(gitHubRefreshSeconds, forKey: Key.gitHubRefreshSeconds) }
     }
 
+    var screenSelection: ScreenSelection {
+        didSet { defaults.set(screenSelection.storedValue, forKey: Key.screenSelection) }
+    }
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         defaults.register(defaults: [
@@ -62,6 +68,7 @@ final class IslandSettings {
             Key.alertSeconds: 4.0,
             Key.openDelayMilliseconds: 0.0,
             Key.gitHubRefreshSeconds: 60,
+            Key.screenSelection: ScreenSelection.automatic.storedValue,
         ])
         showsAppleMusic = defaults.bool(forKey: Key.showsAppleMusic)
         showsClaudeCode = defaults.bool(forKey: Key.showsClaudeCode)
@@ -71,6 +78,7 @@ final class IslandSettings {
         alertSeconds = defaults.double(forKey: Key.alertSeconds)
         openDelayMilliseconds = defaults.double(forKey: Key.openDelayMilliseconds)
         gitHubRefreshSeconds = defaults.integer(forKey: Key.gitHubRefreshSeconds)
+        screenSelection = ScreenSelection(storedValue: defaults.string(forKey: Key.screenSelection) ?? "")
     }
 
     var enabledPages: [IslandPage] {
