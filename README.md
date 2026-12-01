@@ -21,7 +21,12 @@ xcodebuild -project Island.xcodeproj -scheme Island -configuration Debug -derive
 open build/Build/Products/Debug/Island.app
 ```
 
-Island has no Dock icon. Right-click the island and choose **Quit Island** to quit.
+Island has no Dock icon. Right-click the island to turn **Launch at login** on or off, or to quit. Launch at login is turned on the first time Island runs; copy the app to `/Applications` first so the login item keeps working after a rebuild:
+
+```bash
+xcodebuild -project Island.xcodeproj -scheme Island -configuration Release -derivedDataPath build build
+ditto build/Build/Products/Release/Island.app /Applications/Island.app
+```
 
 On first use, macOS asks to let Island control Music. The app is signed ad hoc, so this prompt can come back after a rebuild.
 

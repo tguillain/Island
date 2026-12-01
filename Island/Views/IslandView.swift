@@ -6,6 +6,7 @@ struct IslandView: View {
     private static let expandedCornerRadius: CGFloat = 28
 
     let model: IslandModel
+    let launchAtLogin: LaunchAtLogin
 
     var body: some View {
         island
@@ -34,6 +35,11 @@ struct IslandView: View {
         .clipShape(shape)
         .contentShape(shape)
         .contextMenu {
+            Toggle("Launch at login", isOn: Binding(
+                get: { launchAtLogin.isEnabled },
+                set: { launchAtLogin.setEnabled($0) }
+            ))
+            Divider()
             Button("Quit Island") {
                 NSApplication.shared.terminate(nil)
             }

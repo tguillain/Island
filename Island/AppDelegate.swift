@@ -15,6 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let player = AppleMusicPlayer()
     private let claudeCode = ClaudeCodeMonitor()
     private let gitHub = GitHubMonitor()
+    private let launchAtLogin = LaunchAtLogin()
     private lazy var hookReceiver = LoopbackHTTPReceiver(port: Self.hookPort) { [claudeCode] request in
         guard request.method == "POST", request.path == Self.claudeCodeEventsPath else {
             return
@@ -28,6 +29,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var screenObserver: NSObjectProtocol?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        launchAtLogin.enableOnFirstLaunch()
         player.start()
         gitHub.start()
         startHookReceiver()
@@ -62,8 +64,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
         let model = IslandModel(geometry: NotchGeometry(screen: screen), player: player, claudeCode: claudeCode, gitHub: gitHub)
-        let panel = NotchPanelWindow(frame: model.canvasFrame) {
-            IslandView(model: model)
+        let panel = NotchPanelWindow(frame: model.canvasFrame) { [launchAtLogin] in
+            IslandView(model: model, launchAtLogin: launchAtLogin)
         }
         let pointerTracker = PointerTracker(hitRect: { model.hitRect }) { [weak panel] isInside in
             panel?.ignoresMouseEvents = !isInside
