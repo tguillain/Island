@@ -6,6 +6,7 @@ import Observation
 @Observable
 final class IslandSettings {
     static let gitHubRefreshChoices = [30, 60, 120, 300]
+    static let permissionTimeoutChoices = [15, 30, 60, 120, 300]
 
     private enum Key {
         static let showsAppleMusic = "showsAppleMusic"
@@ -17,6 +18,8 @@ final class IslandSettings {
         static let openDelayMilliseconds = "openDelayMilliseconds"
         static let gitHubRefreshSeconds = "gitHubRefreshSeconds"
         static let screenSelection = "screenSelection"
+        static let answersPermissions = "answersPermissions"
+        static let permissionTimeoutSeconds = "permissionTimeoutSeconds"
     }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -57,6 +60,14 @@ final class IslandSettings {
         didSet { defaults.set(screenSelection.storedValue, forKey: Key.screenSelection) }
     }
 
+    var answersPermissions: Bool {
+        didSet { defaults.set(answersPermissions, forKey: Key.answersPermissions) }
+    }
+
+    var permissionTimeoutSeconds: Int {
+        didSet { defaults.set(permissionTimeoutSeconds, forKey: Key.permissionTimeoutSeconds) }
+    }
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         defaults.register(defaults: [
@@ -69,6 +80,8 @@ final class IslandSettings {
             Key.openDelayMilliseconds: 0.0,
             Key.gitHubRefreshSeconds: 60,
             Key.screenSelection: ScreenSelection.automatic.storedValue,
+            Key.answersPermissions: true,
+            Key.permissionTimeoutSeconds: 60,
         ])
         showsAppleMusic = defaults.bool(forKey: Key.showsAppleMusic)
         showsClaudeCode = defaults.bool(forKey: Key.showsClaudeCode)
@@ -79,6 +92,8 @@ final class IslandSettings {
         openDelayMilliseconds = defaults.double(forKey: Key.openDelayMilliseconds)
         gitHubRefreshSeconds = defaults.integer(forKey: Key.gitHubRefreshSeconds)
         screenSelection = ScreenSelection(storedValue: defaults.string(forKey: Key.screenSelection) ?? "")
+        answersPermissions = defaults.bool(forKey: Key.answersPermissions)
+        permissionTimeoutSeconds = defaults.integer(forKey: Key.permissionTimeoutSeconds)
     }
 
     var enabledPages: [IslandPage] {

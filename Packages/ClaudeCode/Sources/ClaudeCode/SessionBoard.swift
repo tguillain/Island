@@ -40,7 +40,7 @@ struct SessionBoard: Sendable, Equatable {
         session.status = Self.status(after: kind, event: event)
         session.lastActivity = date
         sessionsByID[event.sessionID] = session
-        return Self.alert(for: session, previousStatus: previousStatus)
+        return Self.alert(for: session, previousStatus: previousStatus, kind: kind)
     }
 
     private mutating func pruneSessions(inactiveSince cutoff: Date) {
@@ -57,13 +57,18 @@ struct SessionBoard: Sendable, Equatable {
             .working(tool: event.toolName)
         case .notification:
             .needsInput(message: event.message ?? defaultAttentionMessage)
+        case .permissionRequest:
+            .needsInput(message: "Permission needed: \(event.toolName ?? "tool")")
         case .stop:
             .finished
         }
     }
 
-    private static func alert(for session: ClaudeCodeSession, previousStatus: SessionStatus) -> ClaudeCodeAlert? {
-        switch session.status {
+    private static func alert(for session: ClaudeCodeSession, previousStatus: SessionStatus, kind: HookEventKind) -> ClaudeCodeAlert? {
+        guard kind != .permissionRequest else {
+            return nil
+        }
+        return switch session.status {
         case .needsInput(let message):
             ClaudeCodeAlert(kind: .needsInput, projectName: session.projectName, message: message)
         case .finished where previousStatus.isActive:
@@ -73,7 +78,7 @@ struct SessionBoard: Sendable, Equatable {
         }
     }
 
-    private static func projectName(from workingDirectory: String?) -> String {
+    static func projectName(from workingDirectory: String?) -> String {
         guard let workingDirectory, !workingDirectory.isEmpty else {
             return "Claude Code"
         }

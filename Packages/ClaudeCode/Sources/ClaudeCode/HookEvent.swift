@@ -6,6 +6,7 @@ enum HookEventKind: String, Sendable {
     case preToolUse = "PreToolUse"
     case postToolUse = "PostToolUse"
     case notification = "Notification"
+    case permissionRequest = "PermissionRequest"
     case stop = "Stop"
     case sessionEnd = "SessionEnd"
 }
@@ -19,6 +20,15 @@ struct HookEvent: Decodable, Sendable, Equatable {
 
     var kind: HookEventKind? {
         HookEventKind(rawValue: eventName)
+    }
+
+    var resolvesPendingPermissions: Bool {
+        switch kind {
+        case .postToolUse, .stop, .userPromptSubmit, .sessionEnd:
+            true
+        case .sessionStart, .preToolUse, .notification, .permissionRequest, nil:
+            false
+        }
     }
 
     private enum CodingKeys: String, CodingKey {

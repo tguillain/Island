@@ -20,11 +20,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let claudeCode = ClaudeCodeMonitor()
     private let gitHub = GitHubMonitor()
     private let launchAtLogin = LaunchAtLogin()
-    private lazy var hookReceiver = LoopbackHTTPReceiver(port: ClaudeCodeHooks.port) { [claudeCode] request in
-        guard request.method == "POST", request.path == ClaudeCodeHooks.eventsPath else {
-            return
+    private lazy var hookReceiver = LoopbackHTTPReceiver(port: ClaudeCodeHooks.port) { [claudeCode] request, responder in
+        let host = request.header(ClaudeCodeHooks.hostHeaderName)
+        switch (request.method, request.path) {
+        case ("POST", ClaudeCodeHooks.eventsPath):
+            claudeCode.ingest(request.body, hostHeader: host)
+            responder.respondNoContent()
+        case ("POST", ClaudeCodeHooks.permissionPath):
+            claudeCode.requestPermission(request.body, hostHeader: host) { response in
+                if let response {
+                    responder.respondJSON(response)
+                } else {
+                    responder.respondNoContent()
+                }
+            }
+        default:
+            responder.respondNoContent()
         }
-        claudeCode.ingest(request.body, hostHeader: request.header(ClaudeCodeHooks.hostHeaderName))
     }
     private lazy var settingsWindow = SettingsWindowController(
         tabs: SettingsTabs.make(settings: settings, launchAtLogin: launchAtLogin, gitHub: gitHub)
@@ -62,6 +74,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func applySettings() {
         withObservationTracking {
             player.findsMissingArtwork = settings.findsMissingArtwork
+            claudeCode.answersPermissions = settings.showsClaudeCode && settings.answersPermissions
+            claudeCode.permissionTimeout = .seconds(settings.permissionTimeoutSeconds)
             applyGitHubPolling(GitHubPolling(isEnabled: settings.showsGitHub, refreshSeconds: settings.gitHubRefreshSeconds))
             applyScreenSelection(settings.screenSelection)
         } onChange: { [weak self] in

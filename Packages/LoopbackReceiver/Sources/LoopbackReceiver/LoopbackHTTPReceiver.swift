@@ -10,10 +10,10 @@ public final class LoopbackHTTPReceiver {
     private static let receiveChunkSize = 65_536
 
     private let port: UInt16
-    private let handler: @MainActor (LoopbackRequest) -> Void
+    private let handler: @MainActor (LoopbackRequest, LoopbackResponder) -> Void
     private var listener: NWListener?
 
-    public init(port: UInt16, handler: @escaping @MainActor (LoopbackRequest) -> Void) {
+    public init(port: UInt16, handler: @escaping @MainActor (LoopbackRequest, LoopbackResponder) -> Void) {
         self.port = port
         self.handler = handler
     }
@@ -58,19 +58,11 @@ public final class LoopbackHTTPReceiver {
     private func handle(_ buffer: Data, on connection: NWConnection, canReceiveMore: Bool) {
         switch HTTPRequestParser.parse(buffer) {
         case .complete(let request):
-            respond(on: connection, status: "204 No Content")
-            handler(request)
+            handler(request, LoopbackResponder(connection: connection))
         case .incomplete where canReceiveMore:
             receive(on: connection, buffer: buffer)
         case .incomplete, .invalid:
-            respond(on: connection, status: "400 Bad Request")
+            LoopbackResponder(connection: connection).respondBadRequest()
         }
-    }
-
-    private func respond(on connection: NWConnection, status: String) {
-        let response = Data("HTTP/1.1 \(status)\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".utf8)
-        connection.send(content: response, completion: .contentProcessed { _ in
-            connection.cancel()
-        })
     }
 }

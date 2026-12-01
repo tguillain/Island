@@ -42,6 +42,14 @@ curl -s -m 1 -o /dev/null -X POST -H 'Content-Type: application/json' -H 'Expect
 
 For `PreToolUse` and `PostToolUse`, set the matcher to `*`. The `X-Island-Host` header tells Island which app runs the session, so clicking it in the island brings that app to the front. **Settings › Claude Code** shows whether the hooks are installed and up to date. When Island isn't running, the command fails silently in under a second.
 
+To answer permission requests from the island, add this command to the `PermissionRequest` hook with the matcher `*` and a `timeout` of `360`:
+
+```bash
+curl -s -m 330 -X POST -H 'Content-Type: application/json' -H 'Expect:' -H "X-Island-Host: ${__CFBundleIdentifier:-$TERM_PROGRAM}" --data-binary @- http://127.0.0.1:47823/claude-code/permission || true
+```
+
+Island holds the request until you choose Allow or Deny. With no answer before the wait set in Settings, with **Answer in app**, or when Island isn't running, Claude Code asks you as usual.
+
 ## Test
 
 Each module in `Packages/` is a Swift package with its own tests. To run them without changing `xcode-select`, prefix the command with `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`.

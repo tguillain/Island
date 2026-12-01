@@ -8,6 +8,7 @@ import Observation
 enum IslandPresentation: Equatable {
     case compact
     case alert(IslandAlert)
+    case permission(PermissionPrompt)
     case expanded
 }
 
@@ -20,6 +21,7 @@ final class IslandModel {
     static let expandedWidth: CGFloat = 400
     static let expandedContentHeight: CGFloat = 150
     static let alertContentHeight: CGFloat = 58
+    static let permissionContentHeight: CGFloat = 104
     static let collapseDelay: Duration = .milliseconds(250)
 
     let geometry: NotchGeometry
@@ -57,6 +59,9 @@ final class IslandModel {
     }
 
     var presentation: IslandPresentation {
+        if settings.showsClaudeCode, let prompt = claudeCode.pendingPermissions.first {
+            return .permission(prompt)
+        }
         if isExpanded {
             return .expanded
         }
@@ -98,6 +103,8 @@ final class IslandModel {
             return CGSize(width: wideWidth, height: notch.height + Self.expandedContentHeight)
         case .alert:
             return CGSize(width: wideWidth, height: notch.height + Self.alertContentHeight)
+        case .permission:
+            return CGSize(width: wideWidth, height: notch.height + Self.permissionContentHeight)
         case .compact where showsCompactActivity:
             return CGSize(width: notch.width + 2 * compactEarWidth, height: notch.height)
         case .compact:
