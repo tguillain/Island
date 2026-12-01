@@ -1,0 +1,315 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A10000000000000000000101 /* AppleMusic in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000201 /* AppleMusic */; };
+		A10000000000000000000102 /* NotchPanel in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000202 /* NotchPanel */; };
+		A10000000000000000000103 /* ClaudeCode in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000203 /* ClaudeCode */; };
+		A10000000000000000000104 /* LoopbackReceiver in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000204 /* LoopbackReceiver */; };
+		A10000000000000000000105 /* GitHub in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000205 /* GitHub */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		A10000000000000000000301 /* Island.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Island.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		A10000000000000000000401 /* Island */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Island;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A10000000000000000000501 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000000000000000000101 /* AppleMusic in Frameworks */,
+				A10000000000000000000102 /* NotchPanel in Frameworks */,
+				A10000000000000000000103 /* ClaudeCode in Frameworks */,
+				A10000000000000000000104 /* LoopbackReceiver in Frameworks */,
+				A10000000000000000000105 /* GitHub in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A10000000000000000000601 = {
+			isa = PBXGroup;
+			children = (
+				A10000000000000000000401 /* Island */,
+				A10000000000000000000603 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A10000000000000000000603 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A10000000000000000000301 /* Island.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A10000000000000000000701 /* Island */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A10000000000000000000902 /* Build configuration list for PBXNativeTarget "Island" */;
+			buildPhases = (
+				A10000000000000000000801 /* Sources */,
+				A10000000000000000000501 /* Frameworks */,
+				A10000000000000000000802 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A10000000000000000000401 /* Island */,
+			);
+			name = Island;
+			packageProductDependencies = (
+				A10000000000000000000201 /* AppleMusic */,
+				A10000000000000000000202 /* NotchPanel */,
+				A10000000000000000000203 /* ClaudeCode */,
+				A10000000000000000000204 /* LoopbackReceiver */,
+				A10000000000000000000205 /* GitHub */,
+			);
+			productName = Island;
+			productReference = A10000000000000000000301 /* Island.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A10000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2720;
+				LastUpgradeCheck = 2720;
+				TargetAttributes = {
+					A10000000000000000000701 = {
+						CreatedOnToolsVersion = 27.2;
+					};
+				};
+			};
+			buildConfigurationList = A10000000000000000000901 /* Build configuration list for PBXProject "Island" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = A10000000000000000000601;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				A10000000000000000001001 /* XCLocalSwiftPackageReference "Packages/AppleMusic" */,
+				A10000000000000000001002 /* XCLocalSwiftPackageReference "Packages/NotchPanel" */,
+				A10000000000000000001003 /* XCLocalSwiftPackageReference "Packages/ClaudeCode" */,
+				A10000000000000000001004 /* XCLocalSwiftPackageReference "Packages/LoopbackReceiver" */,
+				A10000000000000000001005 /* XCLocalSwiftPackageReference "Packages/GitHub" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = A10000000000000000000603 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A10000000000000000000701 /* Island */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A10000000000000000000802 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A10000000000000000000801 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		A10000000000000000000911 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		A10000000000000000000912 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		A10000000000000000000921 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_HARDENED_RUNTIME = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Island;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_NSAppleEventsUsageDescription = "Island reads the current track from Music and controls playback.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tguillain.Island;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		A10000000000000000000922 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_HARDENED_RUNTIME = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Island;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_NSAppleEventsUsageDescription = "Island reads the current track from Music and controls playback.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tguillain.Island;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A10000000000000000000901 /* Build configuration list for PBXProject "Island" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A10000000000000000000911 /* Debug */,
+				A10000000000000000000912 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A10000000000000000000902 /* Build configuration list for PBXNativeTarget "Island" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A10000000000000000000921 /* Debug */,
+				A10000000000000000000922 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		A10000000000000000001001 /* XCLocalSwiftPackageReference "Packages/AppleMusic" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/AppleMusic;
+		};
+		A10000000000000000001002 /* XCLocalSwiftPackageReference "Packages/NotchPanel" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/NotchPanel;
+		};
+		A10000000000000000001003 /* XCLocalSwiftPackageReference "Packages/ClaudeCode" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/ClaudeCode;
+		};
+		A10000000000000000001004 /* XCLocalSwiftPackageReference "Packages/LoopbackReceiver" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/LoopbackReceiver;
+		};
+		A10000000000000000001005 /* XCLocalSwiftPackageReference "Packages/GitHub" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/GitHub;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A10000000000000000000201 /* AppleMusic */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A10000000000000000001001 /* XCLocalSwiftPackageReference "Packages/AppleMusic" */;
+			productName = AppleMusic;
+		};
+		A10000000000000000000202 /* NotchPanel */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A10000000000000000001002 /* XCLocalSwiftPackageReference "Packages/NotchPanel" */;
+			productName = NotchPanel;
+		};
+		A10000000000000000000203 /* ClaudeCode */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A10000000000000000001003 /* XCLocalSwiftPackageReference "Packages/ClaudeCode" */;
+			productName = ClaudeCode;
+		};
+		A10000000000000000000204 /* LoopbackReceiver */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A10000000000000000001004 /* XCLocalSwiftPackageReference "Packages/LoopbackReceiver" */;
+			productName = LoopbackReceiver;
+		};
+		A10000000000000000000205 /* GitHub */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A10000000000000000001005 /* XCLocalSwiftPackageReference "Packages/GitHub" */;
+			productName = GitHub;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = A10000000000000000000001 /* Project object */;
+}

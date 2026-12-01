@@ -1,0 +1,31 @@
+import Foundation
+
+enum HookEventKind: String, Sendable {
+    case sessionStart = "SessionStart"
+    case userPromptSubmit = "UserPromptSubmit"
+    case preToolUse = "PreToolUse"
+    case postToolUse = "PostToolUse"
+    case notification = "Notification"
+    case stop = "Stop"
+    case sessionEnd = "SessionEnd"
+}
+
+struct HookEvent: Decodable, Sendable, Equatable {
+    let eventName: String
+    let sessionID: String
+    let workingDirectory: String?
+    let toolName: String?
+    let message: String?
+
+    var kind: HookEventKind? {
+        HookEventKind(rawValue: eventName)
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case eventName = "hook_event_name"
+        case sessionID = "session_id"
+        case workingDirectory = "cwd"
+        case toolName = "tool_name"
+        case message
+    }
+}

@@ -1,0 +1,44 @@
+import Foundation
+import Testing
+@testable import ClaudeCode
+
+@MainActor
+struct ClaudeCodeMonitorTests {
+    private static func payload(_ json: String) -> Data {
+        Data(json.utf8)
+    }
+
+    @Test func decodesHookPayloadAndForwardsAlert() {
+        let monitor = ClaudeCodeMonitor()
+        var alerts: [ClaudeCodeAlert] = []
+        monitor.onAlert = { alerts.append($0) }
+
+        monitor.ingest(Self.payload(#"{"hook_event_name":"PreToolUse","session_id":"abc","cwd":"/tmp/island-app","tool_name":"Edit","tool_input":{"file_path":"a.swift"}}"#))
+        monitor.ingest(Self.payload(#"{"hook_event_name":"Stop","session_id":"abc","cwd":"/tmp/island-app","stop_hook_active":false}"#))
+
+        #expect(monitor.sessions.map(\.projectName) == ["island-app"])
+        #expect(alerts.map(\.kind) == [.finished])
+        #expect(monitor.headline == nil)
+    }
+
+    @Test func reportsMostUrgentHeadline() {
+        let monitor = ClaudeCodeMonitor()
+
+        monitor.ingest(Self.payload(#"{"hook_event_name":"UserPromptSubmit","session_id":"a","prompt":"hi"}"#))
+        #expect(monitor.headline == .working)
+
+        monitor.ingest(Self.payload(#"{"hook_event_name":"Notification","session_id":"b","message":"Needs approval"}"#))
+        #expect(monitor.headline == .working)
+
+        monitor.ingest(Self.payload(#"{"hook_event_name":"Notification","session_id":"a","message":"Needs approval"}"#))
+        #expect(monitor.headline == .needsInput)
+    }
+
+    @Test func rejectsMalformedPayloads() {
+        let monitor = ClaudeCodeMonitor()
+
+        #expect(monitor.ingest(Self.payload("not json")) == false)
+        #expect(monitor.ingest(Self.payload(#"{"hook_event_name":"Stop"}"#)) == false)
+        #expect(monitor.sessions.isEmpty)
+    }
+}

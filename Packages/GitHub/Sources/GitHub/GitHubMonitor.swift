@@ -1,0 +1,99 @@
+import Foundation
+import Observation
+
+public enum GitHubAvailability: Sendable, Equatable {
+    case loading
+    case ready
+    case unavailable(String)
+}
+
+public enum GitHubHeadline: Sendable, Equatable {
+    case failing
+    case running
+    case reviewRequested
+}
+
+@MainActor
+@Observable
+public final class GitHubMonitor {
+    static let idleInterval: Duration = .seconds(60)
+    static let activeInterval: Duration = .seconds(20)
+
+    public private(set) var pullRequests: [PullRequestSummary] = []
+    public private(set) var availability: GitHubAvailability = .loading
+    @ObservationIgnored public var onAlert: (@MainActor (GitHubAlert) -> Void)?
+    @ObservationIgnored private let source: any ActivitySource
+    @ObservationIgnored private var pollTask: Task<Void, Never>?
+    @ObservationIgnored private var hasBaseline = false
+
+    public convenience init() {
+        self.init(source: GitHubCLIClient())
+    }
+
+    init(source: any ActivitySource) {
+        self.source = source
+    }
+
+    public var headline: GitHubHeadline? {
+        if pullRequests.contains(where: { $0.role == .authored && $0.ciState == .failing }) {
+            return .failing
+        }
+        if pullRequests.contains(where: { $0.role == .authored && $0.ciState == .running }) {
+            return .running
+        }
+        if pullRequests.contains(where: { $0.role != .authored }) {
+            return .reviewRequested
+        }
+        return nil
+    }
+
+    public func start() {
+        pollTask?.cancel()
+        pollTask = Task { [weak self] in
+            while !Task.isCancelled {
+                guard let interval = await self?.refresh() else {
+                    return
+                }
+                try? await Task.sleep(for: interval)
+            }
+        }
+    }
+
+    public func stop() {
+        pollTask?.cancel()
+        pollTask = nil
+    }
+
+    @discardableResult
+    func refresh() async -> Duration {
+        do {
+            let data = try await source.fetchActivity()
+            apply(try ActivityMapper.pullRequests(from: data))
+        } catch {
+            availability = .unavailable(Self.message(for: error))
+        }
+        let hasRunningChecks = pullRequests.contains { $0.ciState == .running }
+        return hasRunningChecks ? Self.activeInterval : Self.idleInterval
+    }
+
+    private func apply(_ current: [PullRequestSummary]) {
+        let alerts = ActivityChanges.alerts(previous: hasBaseline ? pullRequests : nil, current: current)
+        pullRequests = PullRequestSummary.ranked(current)
+        hasBaseline = true
+        availability = .ready
+        for alert in alerts {
+            onAlert?(alert)
+        }
+    }
+
+    private static func message(for error: Error) -> String {
+        switch error {
+        case GitHubCLIError.cliNotFound:
+            "Install the GitHub CLI (gh) to see pull requests"
+        case GitHubCLIError.commandFailed(let output) where output.contains("auth login"):
+            "Run gh auth login to connect GitHub"
+        default:
+            "Couldn't reach GitHub. Retrying shortly."
+        }
+    }
+}
