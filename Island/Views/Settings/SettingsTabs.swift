@@ -1,3 +1,4 @@
+import FileShelf
 import GitHub
 import SwiftUI
 
@@ -5,7 +6,7 @@ import SwiftUI
 enum SettingsTabs {
     static let width: CGFloat = 480
 
-    static func make(settings: IslandSettings, launchAtLogin: LaunchAtLogin, gitHub: GitHubMonitor) -> [SettingsTab] {
+    static func make(settings: IslandSettings, launchAtLogin: LaunchAtLogin, gitHub: GitHubMonitor, shelf: ShelfStore) -> [SettingsTab] {
         [
             SettingsTab(title: "General", symbolName: "gearshape") {
                 GeneralSettingsTab(settings: settings, launchAtLogin: launchAtLogin).settingsPane()
@@ -18,6 +19,9 @@ enum SettingsTabs {
             },
             SettingsTab(title: IslandPage.github.title, symbolName: IslandPage.github.symbolName) {
                 GitHubSettingsTab(settings: settings, gitHub: gitHub).settingsPane()
+            },
+            SettingsTab(title: IslandPage.shelf.title, symbolName: IslandPage.shelf.symbolName) {
+                ShelfSettingsTab(settings: settings, shelf: shelf).settingsPane()
             },
         ]
     }

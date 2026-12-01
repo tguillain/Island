@@ -19,6 +19,8 @@ final class IslandSettings {
         static let gitHubRefreshSeconds = "gitHubRefreshSeconds"
         static let screenSelection = "screenSelection"
         static let answersPermissions = "answersPermissions"
+        static let showsShelf = "showsShelf"
+        static let hapticFeedback = "hapticFeedback"
         static let permissionTimeoutSeconds = "permissionTimeoutSeconds"
     }
 
@@ -68,6 +70,14 @@ final class IslandSettings {
         didSet { defaults.set(permissionTimeoutSeconds, forKey: Key.permissionTimeoutSeconds) }
     }
 
+    var showsShelf: Bool {
+        didSet { defaults.set(showsShelf, forKey: Key.showsShelf) }
+    }
+
+    var hapticFeedback: Bool {
+        didSet { defaults.set(hapticFeedback, forKey: Key.hapticFeedback) }
+    }
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         defaults.register(defaults: [
@@ -81,6 +91,8 @@ final class IslandSettings {
             Key.gitHubRefreshSeconds: 60,
             Key.screenSelection: ScreenSelection.automatic.storedValue,
             Key.answersPermissions: true,
+            Key.showsShelf: true,
+            Key.hapticFeedback: true,
             Key.permissionTimeoutSeconds: 60,
         ])
         showsAppleMusic = defaults.bool(forKey: Key.showsAppleMusic)
@@ -93,6 +105,8 @@ final class IslandSettings {
         gitHubRefreshSeconds = defaults.integer(forKey: Key.gitHubRefreshSeconds)
         screenSelection = ScreenSelection(storedValue: defaults.string(forKey: Key.screenSelection) ?? "")
         answersPermissions = defaults.bool(forKey: Key.answersPermissions)
+        showsShelf = defaults.bool(forKey: Key.showsShelf)
+        hapticFeedback = defaults.bool(forKey: Key.hapticFeedback)
         permissionTimeoutSeconds = defaults.integer(forKey: Key.permissionTimeoutSeconds)
     }
 
@@ -108,6 +122,8 @@ final class IslandSettings {
             showsClaudeCode
         case .github:
             showsGitHub
+        case .shelf:
+            showsShelf
         }
     }
 

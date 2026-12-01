@@ -1,6 +1,7 @@
 import AppKit
 import AppleMusic
 import ClaudeCode
+import FileShelf
 import GitHub
 import LoopbackReceiver
 import NotchPanel
@@ -19,6 +20,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let player = AppleMusicPlayer()
     private let claudeCode = ClaudeCodeMonitor()
     private let gitHub = GitHubMonitor()
+    private let shelf = ShelfStore()
     private let launchAtLogin = LaunchAtLogin()
     private lazy var hookReceiver = LoopbackHTTPReceiver(port: ClaudeCodeHooks.port) { [claudeCode] request, responder in
         let host = request.header(ClaudeCodeHooks.hostHeaderName)
@@ -39,7 +41,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
     private lazy var settingsWindow = SettingsWindowController(
-        tabs: SettingsTabs.make(settings: settings, launchAtLogin: launchAtLogin, gitHub: gitHub)
+        tabs: SettingsTabs.make(settings: settings, launchAtLogin: launchAtLogin, gitHub: gitHub, shelf: shelf)
     )
     private var appliedGitHubPolling: GitHubPolling?
     private var appliedScreenSelection: ScreenSelection?
@@ -127,6 +129,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             player: player,
             claudeCode: claudeCode,
             gitHub: gitHub,
+            shelf: shelf,
             settings: settings
         )
         let panel = NotchPanelWindow(frame: model.canvasFrame) {

@@ -1,5 +1,6 @@
 import AppleMusic
 import ClaudeCode
+import FileShelf
 import GitHub
 import SwiftUI
 
@@ -41,6 +42,8 @@ struct ExpandedIslandView: View {
             ClaudeCodeExpandedView(monitor: model.claudeCode)
         case .github:
             GitHubExpandedView(monitor: model.gitHub)
+        case .shelf:
+            ShelfExpandedView(store: model.shelf, isDropTargeted: model.isFileDropTargeted)
         }
     }
 }

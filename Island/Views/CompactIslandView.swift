@@ -1,5 +1,6 @@
 import AppleMusic
 import ClaudeCode
+import FileShelf
 import GitHub
 import SwiftUI
 
@@ -35,6 +36,9 @@ struct CompactIslandView: View {
             }
             if model.showsGitHubActivity {
                 GitHubCompactIndicator(monitor: model.gitHub)
+            }
+            if model.showsShelfActivity {
+                ShelfCompactIndicator(store: model.shelf)
             }
             if model.showsMusicActivity {
                 AppleMusicCompactTrailing(player: model.player)

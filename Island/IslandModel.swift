@@ -1,6 +1,7 @@
 import AppKit
 import AppleMusic
 import ClaudeCode
+import FileShelf
 import GitHub
 import NotchPanel
 import Observation
@@ -17,7 +18,7 @@ enum IslandPresentation: Equatable {
 final class IslandModel {
     static let compactEarWidth: CGFloat = 44
     static let compactEarWidthPerExtraItem: CGFloat = 22
-    static let widestCompactEarWidth: CGFloat = compactEarWidth + 2 * compactEarWidthPerExtraItem
+    static let widestCompactEarWidth: CGFloat = compactEarWidth + 3 * compactEarWidthPerExtraItem
     static let expandedWidth: CGFloat = 400
     static let expandedContentHeight: CGFloat = 150
     static let alertContentHeight: CGFloat = 58
@@ -28,8 +29,11 @@ final class IslandModel {
     let player: AppleMusicPlayer
     let claudeCode: ClaudeCodeMonitor
     let gitHub: GitHubMonitor
+    let shelf: ShelfStore
     let settings: IslandSettings
+    let haptics: HapticFeedback
     private(set) var isExpanded = false
+    private(set) var isFileDropTargeted = false
     private var selectedPage: IslandPage = .music
     private(set) var alert: IslandAlert?
     private(set) var unseenPages: Set<IslandPage> = []
@@ -41,13 +45,16 @@ final class IslandModel {
         player: AppleMusicPlayer,
         claudeCode: ClaudeCodeMonitor,
         gitHub: GitHubMonitor,
+        shelf: ShelfStore,
         settings: IslandSettings
     ) {
         self.geometry = geometry
         self.player = player
         self.claudeCode = claudeCode
         self.gitHub = gitHub
+        self.shelf = shelf
         self.settings = settings
+        self.haptics = HapticFeedback(settings: settings)
     }
 
     var pages: [IslandPage] {
@@ -83,12 +90,16 @@ final class IslandModel {
         settings.showsGitHub && gitHub.headline != nil
     }
 
+    var showsShelfActivity: Bool {
+        settings.showsShelf && !shelf.items.isEmpty
+    }
+
     var showsCompactActivity: Bool {
         compactTrailingItemCount > 0
     }
 
     var compactTrailingItemCount: Int {
-        [showsMusicActivity, showsClaudeCodeActivity, showsGitHubActivity].filter { $0 }.count
+        [showsMusicActivity, showsClaudeCodeActivity, showsGitHubActivity, showsShelfActivity].filter { $0 }.count
     }
 
     var compactEarWidth: CGFloat {
@@ -150,8 +161,33 @@ final class IslandModel {
     }
 
     func select(_ page: IslandPage) {
+        if page != self.page {
+            haptics.pageChanged()
+        }
         selectedPage = page
         unseenPages.remove(page)
+    }
+
+    func fileDropTargetChanged(_ isTargeted: Bool) {
+        guard settings.showsShelf else {
+            return
+        }
+        isFileDropTargeted = isTargeted
+        guard isTargeted else {
+            return
+        }
+        hoverTask?.cancel()
+        setExpanded(true)
+        select(.shelf)
+    }
+
+    func dropFiles(_ urls: [URL]) -> Bool {
+        isFileDropTargeted = false
+        guard settings.showsShelf, shelf.add(urls) > 0 else {
+            return false
+        }
+        haptics.fileDropped()
+        return true
     }
 
     func present(_ alert: IslandAlert) {
@@ -180,6 +216,9 @@ final class IslandModel {
         if let alert {
             selectedPage = alert.page
             self.alert = nil
+        }
+        if !isExpanded {
+            haptics.islandOpened()
         }
         isExpanded = true
         unseenPages.remove(page)

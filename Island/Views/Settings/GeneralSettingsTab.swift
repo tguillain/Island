@@ -20,6 +20,14 @@ struct GeneralSettingsTab: View {
                 Text("Automatic uses the display with a notch, or the main display when none has one.")
                     .foregroundStyle(.secondary)
             }
+            Section {
+                Toggle("Haptic feedback", isOn: $settings.hapticFeedback)
+            } header: {
+                Text("Feedback")
+            } footer: {
+                Text("A light tap on the trackpad when the island opens, when you change page and when you drop a file. Needs a Force Touch trackpad and a finger on it.")
+                    .foregroundStyle(.secondary)
+            }
             Section("Hover") {
                 LabeledContent("Open delay") {
                     HStack {

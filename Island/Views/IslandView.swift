@@ -37,6 +37,11 @@ struct IslandView: View {
         .background(.black)
         .clipShape(shape)
         .contentShape(shape)
+        .dropDestination(for: URL.self) { urls, _ in
+            model.dropFiles(urls)
+        } isTargeted: { isTargeted in
+            model.fileDropTargetChanged(isTargeted)
+        }
         .contextMenu {
             Button("Settings…", action: onOpenSettings)
             Divider()
