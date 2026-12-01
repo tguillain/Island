@@ -29,7 +29,6 @@ struct GitHubSettingsTab: View {
             }
             .disabled(!settings.showsGitHub)
         }
-        .formStyle(.grouped)
     }
 
     private var statusText: String {

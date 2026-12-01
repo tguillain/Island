@@ -16,6 +16,5 @@ struct AppleMusicSettingsTab: View {
             }
             .disabled(!settings.showsAppleMusic)
         }
-        .formStyle(.grouped)
     }
 }

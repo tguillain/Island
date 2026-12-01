@@ -26,9 +26,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         claudeCode.ingest(request.body)
     }
-    private lazy var settingsWindow = SettingsWindowController { [settings, launchAtLogin, gitHub] in
-        SettingsView(settings: settings, launchAtLogin: launchAtLogin, gitHub: gitHub)
-    }
+    private lazy var settingsWindow = SettingsWindowController(
+        tabs: SettingsTabs.make(settings: settings, launchAtLogin: launchAtLogin, gitHub: gitHub)
+    )
     private var appliedGitHubPolling: GitHubPolling?
     private var model: IslandModel?
     private var panel: NotchPanelWindow?

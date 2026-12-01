@@ -34,7 +34,6 @@ struct ClaudeCodeSettingsTab: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .formStyle(.grouped)
     }
 
     private var statusText: String {

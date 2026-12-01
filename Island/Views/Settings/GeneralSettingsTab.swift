@@ -40,6 +40,5 @@ struct GeneralSettingsTab: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .formStyle(.grouped)
     }
 }
