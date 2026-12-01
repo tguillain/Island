@@ -1,3 +1,4 @@
+import FileShelf
 import SwiftUI
 
 struct IslandView: View {
@@ -25,6 +26,19 @@ struct IslandView: View {
             case .alert(let alert):
                 AlertIslandView(alert: alert, notchHeight: model.geometry.notchSize.height)
                     .transition(.opacity)
+            case .fileDrop:
+                VStack(spacing: 0) {
+                    Color.clear.frame(height: model.geometry.notchSize.height)
+                    ShelfDropZonesView(targetedAction: model.targetedDropAction) { action, isTargeted in
+                        model.dropTargetChanged(action, isTargeted: isTargeted)
+                    } onDrop: { urls, action in
+                        model.dropFiles(urls, action: action)
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.top, 8)
+                    .padding(.bottom, 14)
+                }
+                .transition(.opacity)
             case .permission(let prompt):
                 PermissionIslandView(prompt: prompt, monitor: model.claudeCode, notchHeight: model.geometry.notchSize.height)
                     .transition(.opacity)
@@ -37,11 +51,7 @@ struct IslandView: View {
         .background(.black)
         .clipShape(shape)
         .contentShape(shape)
-        .dropDestination(for: URL.self) { urls, _ in
-            model.dropFiles(urls)
-        } isTargeted: { isTargeted in
-            model.fileDropTargetChanged(isTargeted)
-        }
+
         .contextMenu {
             Button("Settings…", action: onOpenSettings)
             Divider()
@@ -53,7 +63,7 @@ struct IslandView: View {
 
     private var shape: UnevenRoundedRectangle {
         let radius = switch model.presentation {
-        case .expanded, .permission:
+        case .expanded, .permission, .fileDrop:
             Self.expandedCornerRadius
         case .alert:
             Self.alertCornerRadius

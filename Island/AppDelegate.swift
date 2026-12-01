@@ -45,6 +45,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     )
     private var appliedGitHubPolling: GitHubPolling?
     private var appliedScreenSelection: ScreenSelection?
+    private var fileDragMonitor: FileDragMonitor?
     private var model: IslandModel?
     private var panel: NotchPanelWindow?
     private var pointerTracker: PointerTracker?
@@ -54,7 +55,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         launchAtLogin.enableOnFirstLaunch()
         player.start()
+        shelf.startExpiryTimer()
         applySettings()
+        startFileDragMonitor()
         startHookReceiver()
         installIsland()
         screenObserver = NotificationCenter.default.addObserver(
@@ -69,6 +72,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillTerminate(_ notification: Notification) {
         player.stop()
         gitHub.stop()
+        fileDragMonitor?.stop()
         hookReceiver.stop()
         tearDownIsland()
     }
@@ -76,6 +80,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func applySettings() {
         withObservationTracking {
             player.findsMissingArtwork = settings.findsMissingArtwork
+            shelf.retention = settings.shelfRetention
             claudeCode.answersPermissions = settings.showsClaudeCode && settings.answersPermissions
             claudeCode.permissionTimeout = .seconds(settings.permissionTimeoutSeconds)
             applyGitHubPolling(GitHubPolling(isEnabled: settings.showsGitHub, refreshSeconds: settings.gitHubRefreshSeconds))
@@ -109,6 +114,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if !isInitialSelection {
             installIsland()
         }
+    }
+
+    private func startFileDragMonitor() {
+        let monitor = FileDragMonitor { [weak self] in
+            self?.model?.beginFileDrag()
+        } onEnd: { [weak self] in
+            self?.model?.endFileDrag()
+        }
+        monitor.start()
+        fileDragMonitor = monitor
     }
 
     private func startHookReceiver() {

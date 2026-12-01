@@ -2,17 +2,17 @@ import AppKit
 import SwiftUI
 
 struct ShelfItemView: View {
-    let item: ShelfItem
+    let file: ShelfFile
     let onRemove: () -> Void
 
     @State private var isHovered = false
 
     var body: some View {
         VStack(spacing: 4) {
-            Image(nsImage: NSWorkspace.shared.icon(forFile: item.url.path))
+            Image(nsImage: NSWorkspace.shared.icon(forFile: file.url.path))
                 .resizable()
                 .frame(width: 40, height: 40)
-            Text(item.name)
+            Text(file.name)
                 .font(.system(size: 10))
                 .foregroundStyle(.white.opacity(0.8))
                 .lineLimit(1)
@@ -29,27 +29,27 @@ struct ShelfItemView: View {
                         .foregroundStyle(.white, .black.opacity(0.6))
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Remove \(item.name)")
+                .accessibilityLabel("Remove \(file.name)")
             }
         }
         .contentShape(Rectangle())
         .onHover { isHovered = $0 }
         .onTapGesture(count: 2) {
-            NSWorkspace.shared.open(item.url)
+            NSWorkspace.shared.open(file.url)
         }
         .onDrag {
-            NSItemProvider(contentsOf: item.url) ?? NSItemProvider()
+            NSItemProvider(contentsOf: file.url) ?? NSItemProvider()
         }
         .contextMenu {
             Button("Open") {
-                NSWorkspace.shared.open(item.url)
+                NSWorkspace.shared.open(file.url)
             }
             Button("Show in Finder") {
-                NSWorkspace.shared.activateFileViewerSelecting([item.url])
+                NSWorkspace.shared.activateFileViewerSelecting([file.url])
             }
             Divider()
             Button("Remove from Shelf", action: onRemove)
         }
-        .help(item.url.path)
+        .help(file.url.path)
     }
 }

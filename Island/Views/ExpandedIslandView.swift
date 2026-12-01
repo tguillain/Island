@@ -43,7 +43,7 @@ struct ExpandedIslandView: View {
         case .github:
             GitHubExpandedView(monitor: model.gitHub)
         case .shelf:
-            ShelfExpandedView(store: model.shelf, isDropTargeted: model.isFileDropTargeted)
+            ShelfExpandedView(store: model.shelf)
         }
     }
 }

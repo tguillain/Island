@@ -2,7 +2,7 @@ import FileShelf
 import SwiftUI
 
 struct ShelfSettingsTab: View {
-    let settings: IslandSettings
+    @Bindable var settings: IslandSettings
     let shelf: ShelfStore
 
     var body: some View {
@@ -11,16 +11,21 @@ struct ShelfSettingsTab: View {
                 ModuleToggle(settings: settings, page: .shelf, isOn: \.showsShelf)
             }
             Section {
-                LabeledContent("Items") {
-                    Text("\(shelf.items.count) of \(ShelfStore.maximumItems)")
+                Picker("Clear stacks", selection: $settings.shelfRetention) {
+                    ForEach(ShelfRetention.allCases) { retention in
+                        Text(retention.label).tag(retention)
+                    }
+                }
+                LabeledContent("On the shelf") {
+                    Text("\(shelf.stacks.count) of \(ShelfStore.maximumStacks) stacks · \(shelf.fileCount) files")
                         .foregroundStyle(.secondary)
                 }
                 Button("Clear shelf", action: shelf.clear)
-                    .disabled(shelf.items.isEmpty)
+                    .disabled(shelf.stacks.isEmpty)
             } header: {
                 Text("Files")
             } footer: {
-                Text("Drag files onto the notch to keep them on the shelf, then drag them out wherever you need them. The shelf keeps links to your files, not copies, and drops files that were moved or deleted.")
+                Text("Start dragging files anywhere and the island opens with Keep, AirDrop and Zip. Files dropped together stay together as a stack. The shelf keeps links to your files, not copies; zip archives it creates are deleted when their stack is cleared.")
                     .foregroundStyle(.secondary)
             }
             .disabled(!settings.showsShelf)

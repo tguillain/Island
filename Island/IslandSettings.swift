@@ -1,3 +1,4 @@
+import FileShelf
 import Foundation
 import NotchPanel
 import Observation
@@ -21,6 +22,7 @@ final class IslandSettings {
         static let answersPermissions = "answersPermissions"
         static let showsShelf = "showsShelf"
         static let hapticFeedback = "hapticFeedback"
+        static let shelfRetention = "shelfRetention"
         static let permissionTimeoutSeconds = "permissionTimeoutSeconds"
     }
 
@@ -78,6 +80,10 @@ final class IslandSettings {
         didSet { defaults.set(hapticFeedback, forKey: Key.hapticFeedback) }
     }
 
+    var shelfRetention: ShelfRetention {
+        didSet { defaults.set(shelfRetention.rawValue, forKey: Key.shelfRetention) }
+    }
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         defaults.register(defaults: [
@@ -93,6 +99,7 @@ final class IslandSettings {
             Key.answersPermissions: true,
             Key.showsShelf: true,
             Key.hapticFeedback: true,
+            Key.shelfRetention: ShelfRetention.day.rawValue,
             Key.permissionTimeoutSeconds: 60,
         ])
         showsAppleMusic = defaults.bool(forKey: Key.showsAppleMusic)
@@ -107,6 +114,7 @@ final class IslandSettings {
         answersPermissions = defaults.bool(forKey: Key.answersPermissions)
         showsShelf = defaults.bool(forKey: Key.showsShelf)
         hapticFeedback = defaults.bool(forKey: Key.hapticFeedback)
+        shelfRetention = ShelfRetention(rawValue: defaults.string(forKey: Key.shelfRetention) ?? "") ?? .day
         permissionTimeoutSeconds = defaults.integer(forKey: Key.permissionTimeoutSeconds)
     }
 

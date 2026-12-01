@@ -10,6 +10,7 @@ enum IslandPresentation: Equatable {
     case compact
     case alert(IslandAlert)
     case permission(PermissionPrompt)
+    case fileDrop
     case expanded
 }
 
@@ -23,6 +24,7 @@ final class IslandModel {
     static let expandedContentHeight: CGFloat = 150
     static let alertContentHeight: CGFloat = 58
     static let permissionContentHeight: CGFloat = 104
+    static let fileDropContentHeight: CGFloat = 112
     static let collapseDelay: Duration = .milliseconds(250)
 
     let geometry: NotchGeometry
@@ -33,7 +35,8 @@ final class IslandModel {
     let settings: IslandSettings
     let haptics: HapticFeedback
     private(set) var isExpanded = false
-    private(set) var isFileDropTargeted = false
+    private(set) var isFileDragActive = false
+    private(set) var targetedDropAction: ShelfDropAction?
     private var selectedPage: IslandPage = .music
     private(set) var alert: IslandAlert?
     private(set) var unseenPages: Set<IslandPage> = []
@@ -69,6 +72,9 @@ final class IslandModel {
         if settings.showsClaudeCode, let prompt = claudeCode.pendingPermissions.first {
             return .permission(prompt)
         }
+        if isFileDragActive {
+            return .fileDrop
+        }
         if isExpanded {
             return .expanded
         }
@@ -91,7 +97,7 @@ final class IslandModel {
     }
 
     var showsShelfActivity: Bool {
-        settings.showsShelf && !shelf.items.isEmpty
+        settings.showsShelf && !shelf.stacks.isEmpty
     }
 
     var showsCompactActivity: Bool {
@@ -116,6 +122,8 @@ final class IslandModel {
             return CGSize(width: wideWidth, height: notch.height + Self.alertContentHeight)
         case .permission:
             return CGSize(width: wideWidth, height: notch.height + Self.permissionContentHeight)
+        case .fileDrop:
+            return CGSize(width: wideWidth, height: notch.height + Self.fileDropContentHeight)
         case .compact where showsCompactActivity:
             return CGSize(width: notch.width + 2 * compactEarWidth, height: notch.height)
         case .compact:
@@ -168,25 +176,40 @@ final class IslandModel {
         unseenPages.remove(page)
     }
 
-    func fileDropTargetChanged(_ isTargeted: Bool) {
-        guard settings.showsShelf else {
+    func beginFileDrag() {
+        guard settings.showsShelf, !isFileDragActive else {
             return
         }
-        isFileDropTargeted = isTargeted
-        guard isTargeted else {
-            return
-        }
-        hoverTask?.cancel()
-        setExpanded(true)
-        select(.shelf)
+        isFileDragActive = true
+        haptics.islandOpened()
     }
 
-    func dropFiles(_ urls: [URL]) -> Bool {
-        isFileDropTargeted = false
-        guard settings.showsShelf, shelf.add(urls) > 0 else {
+    func endFileDrag() {
+        isFileDragActive = false
+        targetedDropAction = nil
+    }
+
+    func dropTargetChanged(_ action: ShelfDropAction, isTargeted: Bool) {
+        if isTargeted {
+            if targetedDropAction != action {
+                haptics.pageChanged()
+            }
+            targetedDropAction = action
+        } else if targetedDropAction == action {
+            targetedDropAction = nil
+        }
+    }
+
+    func dropFiles(_ urls: [URL], action: ShelfDropAction) -> Bool {
+        endFileDrag()
+        guard settings.showsShelf, ShelfDropHandler(store: shelf).handle(urls, action: action) else {
             return false
         }
         haptics.fileDropped()
+        if action != .airDrop {
+            selectedPage = .shelf
+            unseenPages.remove(.shelf)
+        }
         return true
     }
 

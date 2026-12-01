@@ -3,69 +3,112 @@ import SwiftUI
 
 public struct ShelfExpandedView: View {
     private let store: ShelfStore
-    private let isDropTargeted: Bool
+    @State private var openStackID: UUID?
 
-    public init(store: ShelfStore, isDropTargeted: Bool) {
+    public init(store: ShelfStore) {
         self.store = store
-        self.isDropTargeted = isDropTargeted
     }
 
     public var body: some View {
-        if store.items.isEmpty {
-            dropZone
+        if store.stacks.isEmpty {
+            empty
+        } else if let stack = store.stacks.first(where: { $0.id == openStackID }) {
+            StackDetailView(stack: stack, store: store) {
+                openStackID = nil
+            }
         } else {
-            HStack(alignment: .top, spacing: 10) {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 4) {
-                        ForEach(store.items) { item in
-                            ShelfItemView(item: item) {
-                                store.remove(item)
-                            }
+            overview
+        }
+    }
+
+    private var overview: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text(summary)
+                    .font(.system(size: 12))
+                    .foregroundStyle(.white.opacity(0.55))
+                Spacer()
+                ShelfActionButton(symbol: "dot.radiowaves.left.and.right", label: "AirDrop everything") {
+                    ShelfDropHandler.sendViaAirDrop(store.stacks.flatMap(\.urls))
+                }
+                ShelfActionButton(symbol: "trash", label: "Clear shelf", action: store.clear)
+            }
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(store.stacks) { stack in
+                        StackCardView(stack: stack) {
+                            openStackID = stack.id
+                        } onRemove: {
+                            store.remove(stack)
+                        }
+                        .frame(width: 176)
+                    }
+                }
+            }
+        }
+    }
+
+    private var summary: String {
+        let stacks = store.stacks.count
+        let files = store.fileCount
+        return "\(stacks == 1 ? "1 stack" : "\(stacks) stacks") · \(files == 1 ? "1 file" : "\(files) files")"
+    }
+
+    private var empty: some View {
+        VStack(spacing: 8) {
+            Image(systemName: "tray")
+                .font(.system(size: 22))
+            Text("Drag files anywhere to keep them here")
+                .font(.system(size: 13))
+        }
+        .foregroundStyle(.white.opacity(0.45))
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+struct StackDetailView: View {
+    let stack: ShelfStack
+    let store: ShelfStore
+    let onBack: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Button(action: onBack) {
+                    Label(stack.title, systemImage: "chevron.left")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.8))
+                }
+                .buttonStyle(.plain)
+                Spacer()
+                ShelfActionButton(symbol: "dot.radiowaves.left.and.right", label: "AirDrop this stack") {
+                    ShelfDropHandler.sendViaAirDrop(stack.urls)
+                }
+            }
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 4) {
+                    ForEach(stack.files) { file in
+                        ShelfItemView(file: file) {
+                            store.remove(file, from: stack)
                         }
                     }
                 }
-                .overlay {
-                    if isDropTargeted {
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .strokeBorder(.white.opacity(0.6), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
-                    }
-                }
-                actions
             }
         }
     }
+}
 
-    private var dropZone: some View {
-        VStack(spacing: 8) {
-            Image(systemName: isDropTargeted ? "tray.and.arrow.down.fill" : "tray")
-                .font(.system(size: 22))
-            Text(isDropTargeted ? "Release to keep it here" : "Drop files on the notch to keep them here")
-                .font(.system(size: 13))
-        }
-        .foregroundStyle(.white.opacity(isDropTargeted ? 0.9 : 0.45))
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background {
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(.white.opacity(isDropTargeted ? 0.6 : 0.2), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
-        }
-    }
+struct ShelfActionButton: View {
+    let symbol: String
+    let label: String
+    let action: () -> Void
 
-    private var actions: some View {
-        VStack(spacing: 10) {
-            actionButton(symbol: "dot.radiowaves.left.and.right", label: "AirDrop all") {
-                NSSharingService(named: .sendViaAirDrop)?.perform(withItems: store.items.map(\.url))
-            }
-            actionButton(symbol: "trash", label: "Clear shelf", action: store.clear)
-        }
-        .padding(.top, 8)
-    }
-
-    private func actionButton(symbol: String, label: String, action: @escaping () -> Void) -> some View {
+    var body: some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: 13))
+                .font(.system(size: 12))
                 .foregroundStyle(.white.opacity(0.7))
-                .frame(width: 28, height: 28)
+                .frame(width: 26, height: 26)
                 .background(.white.opacity(0.1), in: Circle())
         }
         .buttonStyle(.plain)
@@ -85,7 +128,7 @@ public struct ShelfCompactIndicator: View {
         HStack(spacing: 3) {
             Image(systemName: "tray.full.fill")
                 .font(.system(size: 10, weight: .semibold))
-            Text("\(store.items.count)")
+            Text("\(store.fileCount)")
                 .font(.system(size: 11, weight: .semibold).monospacedDigit())
         }
         .foregroundStyle(.white.opacity(0.85))

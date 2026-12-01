@@ -4,81 +4,131 @@ import Testing
 
 @MainActor
 struct ShelfStoreTests {
-    private final class FakeFiles {
+    @MainActor
+    private final class Environment {
         var existing: Set<String>
+        var now = Date(timeIntervalSinceReferenceDate: 1_000_000)
+        var removed: [String] = []
+        let defaults: UserDefaults
+        let archiveDirectory = URL(fileURLWithPath: "/tmp/IslandArchives", isDirectory: true)
 
         init(_ paths: [String]) {
             existing = Set(paths)
+            let suite = "ShelfStoreTests-\(UUID().uuidString)"
+            defaults = UserDefaults(suiteName: suite) ?? .standard
+            defaults.removePersistentDomain(forName: suite)
         }
 
-        func exists(_ url: URL) -> Bool {
-            existing.contains(url.path)
+        func makeStore() -> ShelfStore {
+            ShelfStore(
+                defaults: defaults,
+                archiveDirectory: archiveDirectory,
+                fileExists: { self.existing.contains($0.path) },
+                removeFile: { self.removed.append($0.path) },
+                now: { self.now }
+            )
         }
     }
 
-    private static func defaults() -> UserDefaults {
-        let suite = "ShelfStoreTests-\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: suite) ?? .standard
-        defaults.removePersistentDomain(forName: suite)
-        return defaults
+    private static func files(_ paths: String...) -> [URL] {
+        paths.map { URL(fileURLWithPath: $0) }
     }
 
-    private static func file(_ path: String) -> URL {
-        URL(fileURLWithPath: path)
+    @Test func keepsFilesDroppedTogetherAsOneStack() throws {
+        let store = Environment(["/tmp/a.png", "/tmp/b.png", "/tmp/c.pdf"]).makeStore()
+
+        store.add(Self.files("/tmp/a.png", "/tmp/b.png"))
+        store.add(Self.files("/tmp/c.pdf"))
+
+        #expect(store.stacks.map(\.title) == ["c.pdf", "2 images"])
+        #expect(store.fileCount == 3)
     }
 
-    @Test func addsNewestFirstAndSkipsDuplicates() {
-        let files = FakeFiles(["/tmp/a.pdf", "/tmp/b.png"])
-        let store = ShelfStore(defaults: Self.defaults(), fileExists: files.exists)
+    @Test func movesAFileDroppedAgainIntoTheNewStack() {
+        let store = Environment(["/tmp/a.png", "/tmp/b.png"]).makeStore()
+        store.add(Self.files("/tmp/a.png", "/tmp/b.png"))
 
-        #expect(store.add([Self.file("/tmp/a.pdf")]) == 1)
-        #expect(store.add([Self.file("/tmp/b.png"), Self.file("/tmp/./a.pdf"), Self.file("/tmp/b.png")]) == 1)
+        store.add(Self.files("/tmp/./a.png"))
 
-        #expect(store.items.map(\.name) == ["b.png", "a.pdf"])
+        #expect(store.stacks.map(\.title) == ["a.png", "b.png"])
     }
 
     @Test func ignoresMissingFilesAndRemoteURLs() {
-        let store = ShelfStore(defaults: Self.defaults(), fileExists: FakeFiles(["/tmp/a.pdf"]).exists)
+        let store = Environment(["/tmp/a.pdf"]).makeStore()
 
-        let added = store.add([Self.file("/tmp/missing.txt"), URL(string: "https://example.com/a.pdf")!])
+        let stack = store.add(Self.files("/tmp/missing.txt") + [URL(string: "https://example.com/a.pdf")!])
 
-        #expect(added == 0)
-        #expect(store.items.isEmpty)
+        #expect(stack == nil)
+        #expect(store.stacks.isEmpty)
     }
 
-    @Test func keepsTheNewestItemsWithinTheLimit() {
-        let paths = (0...ShelfStore.maximumItems).map { "/tmp/file-\($0)" }
-        let store = ShelfStore(defaults: Self.defaults(), fileExists: FakeFiles(paths).exists)
+    @Test func expiresOldStacksAndDeletesArchivesItCreated() {
+        let environment = Environment(["/tmp/a.pdf", "/tmp/IslandArchives/a.zip"])
+        let store = environment.makeStore()
+        store.retention = .hour
+        store.add(Self.files("/tmp/a.pdf"))
+        store.add(Self.files("/tmp/IslandArchives/a.zip"))
+
+        environment.now = environment.now.addingTimeInterval(3_601)
+        store.pruneExpired()
+
+        #expect(store.stacks.isEmpty)
+        #expect(environment.removed == ["/tmp/IslandArchives/a.zip"])
+    }
+
+    @Test func keepsStacksForeverWhenAsked() {
+        let environment = Environment(["/tmp/a.pdf"])
+        let store = environment.makeStore()
+        store.retention = .forever
+        store.add(Self.files("/tmp/a.pdf"))
+
+        environment.now = environment.now.addingTimeInterval(10 * 86_400)
+        store.pruneExpired()
+
+        #expect(store.stacks.count == 1)
+    }
+
+    @Test func persistsAndDropsMovedFilesOnRelaunch() {
+        let environment = Environment(["/tmp/a.pdf", "/tmp/b.png"])
+        environment.makeStore().add(Self.files("/tmp/a.pdf", "/tmp/b.png"))
+
+        environment.existing.remove("/tmp/a.pdf")
+        let relaunched = environment.makeStore()
+
+        #expect(relaunched.stacks.map(\.title) == ["b.png"])
+    }
+
+    @Test func migratesFilesFromTheFlatShelf() throws {
+        let environment = Environment(["/tmp/a.pdf", "/tmp/b.png"])
+        let legacy = #"[{"id":"\#(UUID().uuidString)","url":"file:///tmp/a.pdf","addedAt":0},{"id":"\#(UUID().uuidString)","url":"file:///tmp/b.png","addedAt":0}]"#
+        environment.defaults.set(Data(legacy.utf8), forKey: ShelfStore.legacyStorageKey)
+
+        let store = environment.makeStore()
+
+        #expect(store.stacks.map(\.title) == ["a.pdf", "b.png"])
+        #expect(environment.defaults.data(forKey: ShelfStore.legacyStorageKey) == nil)
+    }
+
+    @Test func removesFilesAndEmptyStacks() throws {
+        let store = Environment(["/tmp/a.png", "/tmp/b.png"]).makeStore()
+        let stack = try #require(store.add(Self.files("/tmp/a.png", "/tmp/b.png")))
+
+        store.remove(stack.files[0], from: stack)
+        #expect(store.stacks.first?.files.map(\.name) == ["b.png"])
+
+        store.remove(try #require(store.stacks.first?.files.first), from: try #require(store.stacks.first))
+        #expect(store.stacks.isEmpty)
+    }
+
+    @Test func keepsTheNewestStacksWithinTheLimit() {
+        let paths = (0...ShelfStore.maximumStacks).map { "/tmp/file-\($0)" }
+        let store = Environment(paths).makeStore()
 
         for path in paths {
-            store.add([Self.file(path)])
+            store.add([URL(fileURLWithPath: path)])
         }
 
-        #expect(store.items.count == ShelfStore.maximumItems)
-        #expect(store.items.first?.name == "file-\(ShelfStore.maximumItems)")
-        #expect(!store.items.contains { $0.name == "file-0" })
-    }
-
-    @Test func persistsAcrossLaunchesAndDropsDeletedFiles() {
-        let defaults = Self.defaults()
-        let files = FakeFiles(["/tmp/a.pdf", "/tmp/b.png"])
-        let first = ShelfStore(defaults: defaults, fileExists: files.exists)
-        first.add([Self.file("/tmp/a.pdf"), Self.file("/tmp/b.png")])
-
-        files.existing.remove("/tmp/a.pdf")
-        let relaunched = ShelfStore(defaults: defaults, fileExists: files.exists)
-
-        #expect(relaunched.items.map(\.name) == ["b.png"])
-    }
-
-    @Test func removesAndClearsItems() throws {
-        let store = ShelfStore(defaults: Self.defaults(), fileExists: FakeFiles(["/tmp/a.pdf", "/tmp/b.png"]).exists)
-        store.add([Self.file("/tmp/a.pdf"), Self.file("/tmp/b.png")])
-
-        store.remove(try #require(store.items.first))
-        #expect(store.items.map(\.name) == ["b.png"])
-
-        store.clear()
-        #expect(store.items.isEmpty)
+        #expect(store.stacks.count == ShelfStore.maximumStacks)
+        #expect(store.stacks.first?.title == "file-\(ShelfStore.maximumStacks)")
     }
 }
