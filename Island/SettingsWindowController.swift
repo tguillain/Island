@@ -21,8 +21,10 @@ final class SettingsWindowController {
     init(tabs: [SettingsTab]) {
         tabViewController.tabStyle = .toolbar
         for tab in tabs {
-            let hostingController = NSHostingController(rootView: tab.content)
-            hostingController.sizingOptions = [.preferredContentSize]
+            let hostingController = NSHostingController(rootView: AnyView(ScrollView { tab.content }))
+            hostingController.sizingOptions = []
+            hostingController.title = tab.title
+            tabViewController.contents.append(tab.content)
             let item = NSTabViewItem(viewController: hostingController)
             item.label = tab.title
             item.image = NSImage(systemSymbolName: tab.symbolName, accessibilityDescription: tab.title)
@@ -45,19 +47,25 @@ final class SettingsWindowController {
 }
 
 private final class SettingsTabViewController: NSTabViewController {
+    private static let screenMargin: CGFloat = 40
+
+    var contents: [AnyView] = []
+
     override func tabView(_ tabView: NSTabView, didSelect tabViewItem: NSTabViewItem?) {
         super.tabView(tabView, didSelect: tabViewItem)
         fitWindowToSelectedTab()
     }
 
     func fitWindowToSelectedTab() {
-        let selectedItem = tabViewItems.indices.contains(selectedTabViewItemIndex) ? tabViewItems[selectedTabViewItemIndex] : nil
-        guard let contentView = selectedItem?.viewController?.view, let window = view.window else {
+        guard contents.indices.contains(selectedTabViewItemIndex), let window = view.window else {
             return
         }
-        let contentSize = contentView.fittingSize
-        let frame = window.frameRect(forContentRect: CGRect(origin: .zero, size: contentSize))
-        let origin = CGPoint(x: window.frame.minX, y: window.frame.maxY - frame.height)
-        window.setFrame(CGRect(origin: origin, size: frame.size), display: true, animate: window.isVisible)
+        let naturalSize = NSHostingView(rootView: contents[selectedTabViewItemIndex]).fittingSize
+        let naturalFrame = window.frameRect(forContentRect: CGRect(origin: .zero, size: naturalSize))
+        let visibleFrame = (window.screen ?? NSScreen.main)?.visibleFrame ?? naturalFrame
+        let height = min(naturalFrame.height, visibleFrame.height - 2 * Self.screenMargin)
+        let top = min(window.isVisible ? window.frame.maxY : visibleFrame.maxY, visibleFrame.maxY - Self.screenMargin)
+        let frame = CGRect(x: window.frame.minX, y: max(top - height, visibleFrame.minY), width: naturalFrame.width, height: height)
+        window.setFrame(frame, display: true, animate: window.isVisible)
     }
 }
