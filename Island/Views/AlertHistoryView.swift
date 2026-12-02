@@ -16,25 +16,31 @@ struct AlertHistoryView: View {
             .foregroundStyle(.white.opacity(0.4))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
-            ScrollView {
-                VStack(spacing: 0) {
-                    ForEach(alerts) { alert in
-                        if alert.id != alerts.first?.id {
-                            Color.white.opacity(0.08).frame(height: 0.5)
-                        }
-                        AlertHistoryRow(alert: alert) {
-                            onOpen(alert)
-                        }
-                    }
-                    Button("Clear", action: onClear)
-                        .buttonStyle(.plain)
-                        .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(.white.opacity(0.45))
-                        .padding(.top, 6)
-                }
+            TimelineView(.periodic(from: .now, by: 30)) { _ in
+                list
             }
-            .scrollIndicators(.never)
         }
+    }
+
+    private var list: some View {
+        ScrollView {
+            VStack(spacing: 0) {
+                ForEach(alerts) { alert in
+                    if alert.id != alerts.first?.id {
+                        Color.white.opacity(0.08).frame(height: 0.5)
+                    }
+                    AlertHistoryRow(alert: alert) {
+                        onOpen(alert)
+                    }
+                }
+                Button("Clear", action: onClear)
+                    .buttonStyle(.plain)
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.45))
+                    .padding(.top, 6)
+            }
+        }
+        .scrollIndicators(.never)
     }
 }
 

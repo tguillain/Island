@@ -29,6 +29,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let launchAtLogin = LaunchAtLogin()
     private let accessibility = AccessibilityAccess()
     private let powerSource = PowerSourceMonitor()
+    private let alertHistory = AlertHistory()
     private let updater = SourceRepository.root.map { repository in
         SelfUpdater(repository: repository) { SourceRepository.installedCommit }
     }
@@ -215,7 +216,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             gitHub: gitHub,
             shelf: shelf,
             settings: settings,
-            updater: updater
+            updater: updater,
+            alertHistory: alertHistory
         )
         let updater = updater
         let panel = NotchPanelWindow(frame: model.canvasFrame) {

@@ -1,6 +1,6 @@
 import NotchPanel
 
-enum IslandPage: Int, CaseIterable, Identifiable {
+enum IslandPage: Int, CaseIterable, Identifiable, Codable {
     case music
     case claudeCode
     case github

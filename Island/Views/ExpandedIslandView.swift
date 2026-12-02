@@ -79,7 +79,7 @@ struct ExpandedIslandView: View {
         case .shelf:
             ShelfExpandedView(store: model.shelf)
         case .alerts:
-            AlertHistoryView(alerts: model.alertHistory, onOpen: model.open, onClear: model.clearAlertHistory)
+            AlertHistoryView(alerts: model.alertHistory.alerts, onOpen: model.open, onClear: model.clearAlertHistory)
         }
     }
 }

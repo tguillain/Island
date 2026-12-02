@@ -33,7 +33,6 @@ final class IslandModel {
     static let fileDropContentHeight: CGFloat = 112
     static let levelEarWidth: CGFloat = 84
     static let collapseDelay: Duration = .milliseconds(250)
-    static let alertHistoryLimit = 20
     static let levelDisplayDuration: Duration = .milliseconds(1500)
     static let batteryEarWidth: CGFloat = 104
     static let batteryDisplayDuration: Duration = .seconds(3)
@@ -46,13 +45,13 @@ final class IslandModel {
     let shelf: ShelfStore
     let settings: IslandSettings
     let updater: SelfUpdater?
+    let alertHistory: AlertHistory
     let haptics: HapticFeedback
     private(set) var isExpanded = false
     private(set) var isFileDragActive = false
     private(set) var targetedDropAction: ShelfDropAction?
     private var selectedPage: IslandPage = .music
     private(set) var alert: IslandAlert?
-    private(set) var alertHistory: [IslandAlert] = []
     private var isHoldingAlert = false
     private(set) var level: LevelHUD?
     private(set) var batteryEvent: BatteryEvent?
@@ -70,7 +69,8 @@ final class IslandModel {
         gitHub: GitHubMonitor,
         shelf: ShelfStore,
         settings: IslandSettings,
-        updater: SelfUpdater?
+        updater: SelfUpdater?,
+        alertHistory: AlertHistory
     ) {
         self.geometry = geometry
         self.player = player
@@ -80,6 +80,7 @@ final class IslandModel {
         self.shelf = shelf
         self.settings = settings
         self.updater = updater
+        self.alertHistory = alertHistory
         self.haptics = HapticFeedback(settings: settings)
     }
 
@@ -310,8 +311,8 @@ final class IslandModel {
             unseenPages.remove(alertPage)
         }
         switch alert.target {
-        case .claudeCode(let claudeCodeAlert):
-            claudeCode.focus(claudeCodeAlert)
+        case .focusApp(let bundleIdentifier):
+            claudeCode.focus(bundleIdentifier: bundleIdentifier)
         case .pullRequest(let url):
             NSWorkspace.shared.open(url)
         case .update:
@@ -322,13 +323,12 @@ final class IslandModel {
     }
 
     func clearAlertHistory() {
-        alertHistory.removeAll()
+        alertHistory.clear()
         unseenPages.remove(.alerts)
     }
 
     private func record(_ alert: IslandAlert) {
-        alertHistory.insert(alert, at: 0)
-        alertHistory = Array(alertHistory.prefix(Self.alertHistoryLimit))
+        alertHistory.record(alert)
         if settings.showsAlertHistory, !(isExpanded && page == .alerts) {
             unseenPages.insert(.alerts)
         }

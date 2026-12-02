@@ -8,7 +8,7 @@ A dynamic island for the MacBook notch. It sits under the notch, expands on hove
 - **Volume and brightness**: the volume, mute and brightness keys show their level in the island instead of the macOS overlay. Hold Option and Shift for finer steps.
 - **Battery**: the charge level slides out of the notch when you plug in, and a warning shows at 20 % and 10 %.
 - **Shelf**: start dragging files anywhere and drop them on Keep, AirDrop or Zip. Files dropped together stay together as a stack, and stacks clear themselves after a delay you choose.
-- **Alerts**: the last 20 alerts, newest first. Click one to act on it, like the alert itself.
+- **Alerts**: the last 20 alerts, newest first, kept across restarts. Click one to act on it, like the alert itself.
 
 ## Requirements
 
