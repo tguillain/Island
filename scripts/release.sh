@@ -32,8 +32,17 @@ rm -f "$archive"
 ditto -c -k --norsrc --keepParent build/Build/Products/Release/Island.app "$archive"
 echo "Built $archive"
 
+notes="build/release/notes-$version.md"
+previous="$(git describe --tags --abbrev=0 HEAD 2>/dev/null || true)"
+{
+    echo "## Changes"
+    echo
+    git log --reverse --no-merges --format='- %s' "${previous:+$previous..}HEAD"
+} > "$notes"
+echo "Wrote $notes"
+
 if [[ "$publish" == "--publish" ]]; then
     git tag -a "$tag" -m "Island $version"
     git push --quiet origin "refs/tags/$tag"
-    gh release create "$tag" "$archive" --title "Island $version" --generate-notes
+    gh release create "$tag" "$archive" --title "Island $version" --notes-file "$notes"
 fi

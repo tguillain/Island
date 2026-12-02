@@ -164,7 +164,7 @@ scripts/readme-screenshots.sh
 
 ## Release
 
-To publish a version, push `main`, then run the release script. It builds a universal Release app with that version, zips it, tags the commit and creates the GitHub release with notes generated from the commits since the last one. Without `--publish`, it only builds the zip in `build/release`.
+To publish a version, push `main`, then run the release script. It builds a universal Release app with that version, zips it, tags the commit and creates the GitHub release with the subjects of the commits since the previous release as its notes. Without `--publish`, it only builds the zip in `build/release`.
 
 ```bash
 scripts/release.sh 0.2.0 --publish
