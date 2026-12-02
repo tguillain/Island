@@ -201,6 +201,29 @@ final class IslandModel {
         }
     }
 
+    func openFromKeyboard() {
+        hoverTask?.cancel()
+        if let alert, let alertPage = alert.page {
+            selectedPage = alertPage
+        }
+        alert = nil
+        isHoldingAlert = false
+        setExpanded(true)
+    }
+
+    func collapse() {
+        hoverTask?.cancel()
+        setExpanded(false)
+    }
+
+    func openLatestAlert() {
+        guard let latest = alertHistory.alerts.first else {
+            return
+        }
+        collapse()
+        open(latest)
+    }
+
     func swipe(_ direction: SwipeDirection) {
         guard isExpanded else {
             return

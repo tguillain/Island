@@ -84,6 +84,7 @@ Alerts drop down from the notch and open what they announce: the Claude Code ses
 
 - Native SwiftUI, with no Dock icon and nothing running in the cloud
 - Picks the display with a notch, or the one you choose
+- Opens from the keyboard with ⌃⌥I: ← and → change page, Return opens the latest alert, Esc closes it
 - Light haptic feedback on Force Touch trackpads
 - Updates itself from `main` with one click
 - Every module can be turned off in **Settings**

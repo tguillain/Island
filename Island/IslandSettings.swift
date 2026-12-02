@@ -28,6 +28,7 @@ final class IslandSettings {
         static let showsBattery = "showsBattery"
         static let checksForUpdates = "checksForUpdates"
         static let showsAlertHistory = "showsAlertHistory"
+        static let keyboardShortcut = "keyboardShortcut"
     }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -104,6 +105,10 @@ final class IslandSettings {
         didSet { defaults.set(showsAlertHistory, forKey: Key.showsAlertHistory) }
     }
 
+    var keyboardShortcut: KeyboardShortcut {
+        didSet { defaults.set(keyboardShortcut.rawValue, forKey: Key.keyboardShortcut) }
+    }
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         defaults.register(defaults: [
@@ -125,6 +130,7 @@ final class IslandSettings {
             Key.showsBattery: true,
             Key.checksForUpdates: true,
             Key.showsAlertHistory: true,
+            Key.keyboardShortcut: KeyboardShortcut.controlOptionI.rawValue,
         ])
         showsAppleMusic = defaults.bool(forKey: Key.showsAppleMusic)
         showsClaudeCode = defaults.bool(forKey: Key.showsClaudeCode)
@@ -144,6 +150,7 @@ final class IslandSettings {
         showsBattery = defaults.bool(forKey: Key.showsBattery)
         checksForUpdates = defaults.bool(forKey: Key.checksForUpdates)
         showsAlertHistory = defaults.bool(forKey: Key.showsAlertHistory)
+        keyboardShortcut = KeyboardShortcut(rawValue: defaults.string(forKey: Key.keyboardShortcut) ?? "") ?? .controlOptionI
     }
 
     var enabledPages: [IslandPage] {

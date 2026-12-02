@@ -62,6 +62,18 @@ struct GeneralSettingsTab: View {
                 Text("A light tap on the trackpad when the island opens, when you change page and when you drop a file. Needs a Force Touch trackpad and a finger on it.")
                     .foregroundStyle(.secondary)
             }
+            Section {
+                Picker("Open the island", selection: $settings.keyboardShortcut) {
+                    ForEach(KeyboardShortcut.allCases) { shortcut in
+                        Text(shortcut.label).tag(shortcut)
+                    }
+                }
+            } header: {
+                Text("Keyboard")
+            } footer: {
+                Text("Once the island is open from the keyboard, ← and → change page, Return opens the latest alert and Esc closes it.")
+                    .foregroundStyle(.secondary)
+            }
             Section("Hover") {
                 LabeledContent("Open delay") {
                     HStack {

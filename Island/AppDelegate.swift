@@ -30,6 +30,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let accessibility = AccessibilityAccess()
     private let powerSource = PowerSourceMonitor()
     private let alertHistory = AlertHistory()
+    private let keyboardNavigation = KeyboardNavigation()
     private let updater = SourceRepository.root.map { repository in
         SelfUpdater(repository: repository) { SourceRepository.installedCommit }
     }
@@ -137,6 +138,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             applyGitHubPolling(GitHubPolling(isEnabled: settings.showsGitHub, refreshSeconds: settings.gitHubRefreshSeconds))
             applyScreenSelection(settings.screenSelection)
             applyUpdateChecks(settings.checksForUpdates)
+            keyboardNavigation.setToggle(settings.keyboardShortcut.hotKey)
             applyLevelKeys(showsLevels: settings.showsLevels, isAccessGranted: accessibility.isGranted)
         } onChange: { [weak self] in
             Task { @MainActor in
@@ -251,6 +253,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         swipeMonitor.start()
 
         self.model = model
+        keyboardNavigation.model = model
         self.panel = panel
         self.pointerTracker = pointerTracker
         self.swipeMonitor = swipeMonitor
@@ -266,5 +269,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         swipeMonitor = nil
         panel = nil
         model = nil
+        keyboardNavigation.model = nil
     }
 }
