@@ -25,11 +25,10 @@ open build/Build/Products/Debug/Island.app
 
 Island has no Dock icon. Right-click the island to open **Settings…** or to quit. Settings cover launch at login, hover and alert timing, which modules show, artwork lookup, Claude Code hook status and GitHub refresh.
 
-Launch at login is turned on the first time Island runs; copy the app to `/Applications` first so the login item keeps working after a rebuild:
+To install or update Island in `/Applications`, run the install script. It builds the Release configuration, quits the running copy, replaces it and starts the new one. Launch at login is turned on the first time Island runs, and keeps working across updates installed this way.
 
 ```bash
-xcodebuild -project Island.xcodeproj -scheme Island -configuration Release -derivedDataPath build build
-ditto build/Build/Products/Release/Island.app /Applications/Island.app
+scripts/install.sh
 ```
 
 On first use, macOS asks to let Island control Music. To take over the volume and brightness keys, Island also needs Accessibility access: use **Grant Access…** in **Settings › General**. Without it, volume changes still show in the island, next to the macOS overlay.
