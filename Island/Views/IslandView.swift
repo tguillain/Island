@@ -1,4 +1,5 @@
 import FileShelf
+import SelfUpdate
 import SwiftUI
 
 struct IslandView: View {
@@ -7,6 +8,7 @@ struct IslandView: View {
     private static let expandedCornerRadius: CGFloat = 28
 
     let model: IslandModel
+    let updater: SelfUpdater?
     let onOpenSettings: () -> Void
 
     var body: some View {
@@ -61,6 +63,11 @@ struct IslandView: View {
         .contentShape(shape)
 
         .contextMenu {
+            if let updater, let update = updater.availableUpdate {
+                Button("Install Update · \(update.summary)") {
+                    Task { await updater.install(logFile: SourceRepository.updateLog) }
+                }
+            }
             Button("Settings…", action: onOpenSettings)
             Divider()
             Button("Quit Island") {

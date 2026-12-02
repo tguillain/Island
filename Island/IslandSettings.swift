@@ -26,6 +26,7 @@ final class IslandSettings {
         static let permissionTimeoutSeconds = "permissionTimeoutSeconds"
         static let showsLevels = "showsLevels"
         static let showsBattery = "showsBattery"
+        static let checksForUpdates = "checksForUpdates"
     }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -94,6 +95,10 @@ final class IslandSettings {
         didSet { defaults.set(showsBattery, forKey: Key.showsBattery) }
     }
 
+    var checksForUpdates: Bool {
+        didSet { defaults.set(checksForUpdates, forKey: Key.checksForUpdates) }
+    }
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         defaults.register(defaults: [
@@ -113,6 +118,7 @@ final class IslandSettings {
             Key.permissionTimeoutSeconds: 60,
             Key.showsLevels: true,
             Key.showsBattery: true,
+            Key.checksForUpdates: true,
         ])
         showsAppleMusic = defaults.bool(forKey: Key.showsAppleMusic)
         showsClaudeCode = defaults.bool(forKey: Key.showsClaudeCode)
@@ -130,6 +136,7 @@ final class IslandSettings {
         permissionTimeoutSeconds = defaults.integer(forKey: Key.permissionTimeoutSeconds)
         showsLevels = defaults.bool(forKey: Key.showsLevels)
         showsBattery = defaults.bool(forKey: Key.showsBattery)
+        checksForUpdates = defaults.bool(forKey: Key.checksForUpdates)
     }
 
     var enabledPages: [IslandPage] {

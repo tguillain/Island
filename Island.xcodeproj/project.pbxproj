@@ -17,6 +17,7 @@
 		A10000000000000000000108 /* MediaKeys in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000208 /* MediaKeys */; };
 		A10000000000000000000109 /* DisplayBrightness in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000209 /* DisplayBrightness */; };
 		A1000000000000000000010A /* PowerSource in Frameworks */ = {isa = PBXBuildFile; productRef = A1000000000000000000020A /* PowerSource */; };
+		A1000000000000000000010B /* SelfUpdate in Frameworks */ = {isa = PBXBuildFile; productRef = A1000000000000000000020B /* SelfUpdate */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -47,6 +48,7 @@
 				A10000000000000000000108 /* MediaKeys in Frameworks */,
 				A10000000000000000000109 /* DisplayBrightness in Frameworks */,
 				A1000000000000000000010A /* PowerSource in Frameworks */,
+				A1000000000000000000010B /* SelfUpdate in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -108,6 +110,7 @@
 				A10000000000000000000208 /* MediaKeys */,
 				A10000000000000000000209 /* DisplayBrightness */,
 				A1000000000000000000020A /* PowerSource */,
+				A1000000000000000000020B /* SelfUpdate */,
 			);
 			productName = Island;
 			productReference = A10000000000000000000301 /* Island.app */;
@@ -148,6 +151,7 @@
 				A10000000000000000001008 /* XCLocalSwiftPackageReference "Packages/MediaKeys" */,
 				A10000000000000000001009 /* XCLocalSwiftPackageReference "Packages/DisplayBrightness" */,
 				A1000000000000000000100A /* XCLocalSwiftPackageReference "Packages/PowerSource" */,
+				A1000000000000000000100B /* XCLocalSwiftPackageReference "Packages/SelfUpdate" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = A10000000000000000000603 /* Products */;
@@ -333,6 +337,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/PowerSource;
 		};
+		A1000000000000000000100B /* XCLocalSwiftPackageReference "Packages/SelfUpdate" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/SelfUpdate;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -385,6 +393,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A1000000000000000000100A /* XCLocalSwiftPackageReference "Packages/PowerSource" */;
 			productName = PowerSource;
+		};
+		A1000000000000000000020B /* SelfUpdate */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A1000000000000000000100B /* XCLocalSwiftPackageReference "Packages/SelfUpdate" */;
+			productName = SelfUpdate;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

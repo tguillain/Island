@@ -1,12 +1,13 @@
 import ClaudeCode
 import GitHub
+import SelfUpdate
 import SwiftUI
 
 struct IslandAlert: Identifiable, Equatable {
     private static let singleLineMessageLength = 52
 
     let id = UUID()
-    let page: IslandPage
+    let page: IslandPage?
     let title: String
     let message: String
     let symbolName: String
@@ -22,6 +23,14 @@ struct IslandAlert: Identifiable, Equatable {
         message = alert.message
         symbolName = alert.symbolName
         tint = alert.tint
+    }
+
+    init(update: AvailableUpdate) {
+        page = nil
+        title = "Island update available"
+        message = update.summary
+        symbolName = "arrow.down.circle.fill"
+        tint = .blue
     }
 
     init(gitHubAlert alert: GitHubAlert) {

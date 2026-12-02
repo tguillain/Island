@@ -32,6 +32,8 @@ To install or update Island in `/Applications`, run the install script. It build
 scripts/install.sh
 ```
 
+The script records which commit it installed. Island then checks `main` on GitHub every six hours and shows an alert when new commits land. **Install Update** in the island's right-click menu, or **Update Now** in **Settings › General**, pulls `main` and runs the script again. It only does so when this checkout is on `main` with no local changes. The output goes to `~/Library/Logs/Island/update.log`.
+
 On first use, macOS asks to let Island control Music. To take over the volume and brightness keys, Island also needs Accessibility access: use **Grant Access…** in **Settings › General**. Without it, volume changes still show in the island, next to the macOS overlay.
 
 By default the app is signed ad hoc, and macOS forgets these permissions after each rebuild. To keep them, create a local signing certificate once; builds then sign with it:

@@ -6,5 +6,6 @@ xcodebuild -project Island.xcodeproj -scheme Island -configuration Release -dest
 osascript -e 'tell application id "com.tguillain.Island" to quit' 2>/dev/null || true
 while pgrep -x Island >/dev/null; do sleep 0.2; done
 ditto build/Build/Products/Release/Island.app /Applications/Island.app
+defaults write com.tguillain.Island installedCommit "$(git rev-parse HEAD)"
 open /Applications/Island.app
 echo "Island is installed in /Applications and running."

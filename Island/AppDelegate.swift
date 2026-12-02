@@ -9,6 +9,7 @@ import MediaKeys
 import NotchPanel
 import Observation
 import PowerSource
+import SelfUpdate
 import os
 
 @MainActor
@@ -28,6 +29,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let launchAtLogin = LaunchAtLogin()
     private let accessibility = AccessibilityAccess()
     private let powerSource = PowerSourceMonitor()
+    private let updater = SourceRepository.root.map { repository in
+        SelfUpdater(repository: repository) { SourceRepository.installedCommit }
+    }
     private lazy var levelKeyTap = MediaKeyTap { [weak self] press in
         self?.levelKeyHandler.handle(press) ?? false
     }
@@ -57,6 +61,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             settings: settings,
             launchAtLogin: launchAtLogin,
             accessibility: accessibility,
+            updater: updater,
             gitHub: gitHub,
             shelf: shelf
         )
@@ -87,6 +92,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self.model?.show(event)
         }
         powerSource.start()
+        updater?.onUpdateFound = { [weak self] update in
+            self?.model?.present(IslandAlert(update: update))
+        }
         shelf.startExpiryTimer()
         applySettings()
         startFileDragMonitor()
@@ -120,6 +128,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             claudeCode.permissionTimeout = .seconds(settings.permissionTimeoutSeconds)
             applyGitHubPolling(GitHubPolling(isEnabled: settings.showsGitHub, refreshSeconds: settings.gitHubRefreshSeconds))
             applyScreenSelection(settings.screenSelection)
+            applyUpdateChecks(settings.checksForUpdates)
             applyLevelKeys(showsLevels: settings.showsLevels, isAccessGranted: accessibility.isGranted)
         } onChange: { [weak self] in
             Task { @MainActor in
@@ -149,6 +158,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         appliedScreenSelection = selection
         if !isInitialSelection {
             installIsland()
+        }
+    }
+
+    private func applyUpdateChecks(_ isEnabled: Bool) {
+        if isEnabled {
+            updater?.startChecking(every: .seconds(6 * 60 * 60), after: .seconds(30))
+        } else {
+            updater?.stopChecking()
         }
     }
 
@@ -199,8 +216,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             shelf: shelf,
             settings: settings
         )
+        let updater = updater
         let panel = NotchPanelWindow(frame: model.canvasFrame) {
-            IslandView(model: model) { [weak self] in
+            IslandView(model: model, updater: updater) { [weak self] in
                 self?.settingsWindow.show()
             }
         }

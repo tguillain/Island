@@ -1,10 +1,12 @@
 import MediaKeys
+import SelfUpdate
 import SwiftUI
 
 struct GeneralSettingsTab: View {
     @Bindable var settings: IslandSettings
     let launchAtLogin: LaunchAtLogin
     let accessibility: AccessibilityAccess
+    let updater: SelfUpdater?
 
     var body: some View {
         Form {
@@ -21,6 +23,17 @@ struct GeneralSettingsTab: View {
             } footer: {
                 Text("Automatic uses the display with a notch, or the main display when none has one.")
                     .foregroundStyle(.secondary)
+            }
+            if let updater {
+                Section {
+                    Toggle("Check for updates automatically", isOn: $settings.checksForUpdates)
+                    UpdateStatusRow(updater: updater)
+                } header: {
+                    Text("Updates")
+                } footer: {
+                    Text("Island compares the commit it was installed from with main on GitHub. Updating pulls main and runs scripts/install.sh.")
+                        .foregroundStyle(.secondary)
+                }
             }
             Section {
                 Toggle("Show volume and brightness in the island", isOn: $settings.showsLevels)
@@ -94,6 +107,64 @@ private struct LevelKeysAccessRow: View {
                 Text("Accessibility access needed")
                 Text("Lets Island take over the keys and replace the macOS overlay. Without it, volume changes still show in the island.")
             }
+        }
+    }
+}
+
+private struct UpdateStatusRow: View {
+    let updater: SelfUpdater
+
+    var body: some View {
+        LabeledContent {
+            HStack {
+                Button("Check Now") {
+                    Task { await updater.check() }
+                }
+                .disabled(isBusy)
+                if updater.availableUpdate != nil {
+                    Button("Update Now") {
+                        Task { await updater.install(logFile: SourceRepository.updateLog) }
+                    }
+                    .keyboardShortcut(.defaultAction)
+                }
+            }
+        } label: {
+            Text(title)
+            if let detail {
+                Text(detail)
+            }
+        }
+    }
+
+    private var isBusy: Bool {
+        updater.status == .checking || updater.status == .installing
+    }
+
+    private var title: String {
+        switch updater.status {
+        case .unknown:
+            "Not checked yet"
+        case .checking:
+            "Checking…"
+        case .upToDate:
+            "Island is up to date"
+        case .available:
+            "Update available"
+        case .installing:
+            "Installing… Island restarts when done"
+        case .failed:
+            "Couldn't check for updates"
+        }
+    }
+
+    private var detail: String? {
+        switch updater.status {
+        case .available(let update):
+            update.summary
+        case .failed(let message):
+            message
+        case .unknown, .checking, .upToDate, .installing:
+            nil
         }
     }
 }

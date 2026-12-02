@@ -241,11 +241,11 @@ final class IslandModel {
     }
 
     func present(_ alert: IslandAlert) {
-        guard settings.showsAlerts, settings.isEnabled(alert.page) else {
+        guard settings.showsAlerts, alert.page.map(settings.isEnabled) ?? true else {
             return
         }
-        if !(isExpanded && page == alert.page) {
-            unseenPages.insert(alert.page)
+        if let alertPage = alert.page, !(isExpanded && page == alertPage) {
+            unseenPages.insert(alertPage)
         }
         self.alert = alert
         alertTask?.cancel()
@@ -288,7 +288,9 @@ final class IslandModel {
             return
         }
         if let alert {
-            selectedPage = alert.page
+            if let alertPage = alert.page {
+                selectedPage = alertPage
+            }
             self.alert = nil
         }
         if !isExpanded {
