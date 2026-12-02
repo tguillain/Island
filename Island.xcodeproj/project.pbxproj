@@ -14,6 +14,8 @@
 		A10000000000000000000105 /* GitHub in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000205 /* GitHub */; };
 		A10000000000000000000106 /* FileShelf in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000206 /* FileShelf */; };
 		A10000000000000000000107 /* AudioOutput in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000207 /* AudioOutput */; };
+		A10000000000000000000108 /* MediaKeys in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000208 /* MediaKeys */; };
+		A10000000000000000000109 /* DisplayBrightness in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000209 /* DisplayBrightness */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -40,6 +42,8 @@
 				A10000000000000000000105 /* GitHub in Frameworks */,
 				A10000000000000000000106 /* FileShelf in Frameworks */,
 				A10000000000000000000107 /* AudioOutput in Frameworks */,
+				A10000000000000000000108 /* MediaKeys in Frameworks */,
+				A10000000000000000000109 /* DisplayBrightness in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -89,6 +93,8 @@
 				A10000000000000000000205 /* GitHub */,
 				A10000000000000000000206 /* FileShelf */,
 				A10000000000000000000207 /* AudioOutput */,
+				A10000000000000000000208 /* MediaKeys */,
+				A10000000000000000000209 /* DisplayBrightness */,
 			);
 			productName = Island;
 			productReference = A10000000000000000000301 /* Island.app */;
@@ -126,6 +132,8 @@
 				A10000000000000000001005 /* XCLocalSwiftPackageReference "Packages/GitHub" */,
 				A10000000000000000001006 /* XCLocalSwiftPackageReference "Packages/FileShelf" */,
 				A10000000000000000001007 /* XCLocalSwiftPackageReference "Packages/AudioOutput" */,
+				A10000000000000000001008 /* XCLocalSwiftPackageReference "Packages/MediaKeys" */,
+				A10000000000000000001009 /* XCLocalSwiftPackageReference "Packages/DisplayBrightness" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = A10000000000000000000603 /* Products */;
@@ -297,6 +305,14 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/AudioOutput;
 		};
+		A10000000000000000001008 /* XCLocalSwiftPackageReference "Packages/MediaKeys" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/MediaKeys;
+		};
+		A10000000000000000001009 /* XCLocalSwiftPackageReference "Packages/DisplayBrightness" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/DisplayBrightness;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -334,6 +350,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A10000000000000000001007 /* XCLocalSwiftPackageReference "Packages/AudioOutput" */;
 			productName = AudioOutput;
+		};
+		A10000000000000000000208 /* MediaKeys */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A10000000000000000001008 /* XCLocalSwiftPackageReference "Packages/MediaKeys" */;
+			productName = MediaKeys;
+		};
+		A10000000000000000000209 /* DisplayBrightness */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A10000000000000000001009 /* XCLocalSwiftPackageReference "Packages/DisplayBrightness" */;
+			productName = DisplayBrightness;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

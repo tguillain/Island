@@ -7,7 +7,10 @@ import Observation
 public final class AudioOutputController {
     public private(set) var devices: [AudioOutputDevice] = []
     public private(set) var currentDeviceID: AudioDeviceID?
+    public private(set) var volume: VolumeState?
+    @ObservationIgnored public var onVolumeChange: ((VolumeState) -> Void)?
     @ObservationIgnored private var listeners: [(AudioObjectPropertyAddress, AudioObjectPropertyListenerBlock)] = []
+    @ObservationIgnored private var volumeListeners: [(AudioDeviceID, AudioObjectPropertyAddress, AudioObjectPropertyListenerBlock)] = []
 
     public init() {}
 
@@ -29,6 +32,7 @@ public final class AudioOutputController {
                 listeners.append((address, listener))
             }
         }
+        observeVolume(of: currentDeviceID)
     }
 
     public func stop() {
@@ -37,6 +41,34 @@ public final class AudioOutputController {
             AudioObjectRemovePropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &watched, .main, listener)
         }
         listeners.removeAll()
+        removeVolumeListeners()
+    }
+
+    public var canSetVolume: Bool {
+        currentDeviceID.map(CoreAudioVolume.canSetLevel) ?? false
+    }
+
+    @discardableResult
+    public func setVolume(_ level: Double) -> VolumeState? {
+        guard let deviceID = currentDeviceID, CoreAudioVolume.canSetLevel(of: deviceID),
+              CoreAudioVolume.setLevel(level, of: deviceID) else {
+            return nil
+        }
+        if volume?.isMuted == true, level > 0 {
+            CoreAudioVolume.setMuted(false, of: deviceID)
+        }
+        volume = CoreAudioVolume.state(of: deviceID)
+        return volume
+    }
+
+    @discardableResult
+    public func toggleMute() -> VolumeState? {
+        guard let deviceID = currentDeviceID, let current = CoreAudioVolume.state(of: deviceID),
+              CoreAudioVolume.setMuted(!current.isMuted, of: deviceID) else {
+            return nil
+        }
+        volume = CoreAudioVolume.state(of: deviceID)
+        return volume
     }
 
     public func select(_ device: AudioOutputDevice) {
@@ -48,6 +80,44 @@ public final class AudioOutputController {
 
     public func refresh() {
         devices = CoreAudioDevices.outputDevices()
-        currentDeviceID = CoreAudioDevices.defaultOutputDevice()
+        let deviceID = CoreAudioDevices.defaultOutputDevice()
+        let deviceChanged = deviceID != currentDeviceID
+        currentDeviceID = deviceID
+        if deviceChanged || (deviceID != nil && volumeListeners.isEmpty) {
+            observeVolume(of: deviceID)
+        }
+    }
+
+    private func observeVolume(of deviceID: AudioDeviceID?) {
+        removeVolumeListeners()
+        volume = deviceID.flatMap(CoreAudioVolume.state)
+        guard let deviceID, !listeners.isEmpty else {
+            return
+        }
+        for address in [CoreAudioVolume.levelAddress, CoreAudioVolume.muteAddress] {
+            var watched = address
+            let listener: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
+                MainActor.assumeIsolated { self?.volumeDidChange(on: deviceID) }
+            }
+            if AudioObjectAddPropertyListenerBlock(deviceID, &watched, .main, listener) == noErr {
+                volumeListeners.append((deviceID, address, listener))
+            }
+        }
+    }
+
+    private func volumeDidChange(on deviceID: AudioDeviceID) {
+        guard deviceID == currentDeviceID, let state = CoreAudioVolume.state(of: deviceID), state != volume else {
+            return
+        }
+        volume = state
+        onVolumeChange?(state)
+    }
+
+    private func removeVolumeListeners() {
+        for (deviceID, address, listener) in volumeListeners {
+            var watched = address
+            AudioObjectRemovePropertyListenerBlock(deviceID, &watched, .main, listener)
+        }
+        volumeListeners.removeAll()
     }
 }

@@ -24,6 +24,7 @@ final class IslandSettings {
         static let hapticFeedback = "hapticFeedback"
         static let shelfRetention = "shelfRetention"
         static let permissionTimeoutSeconds = "permissionTimeoutSeconds"
+        static let showsLevels = "showsLevels"
     }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -84,6 +85,10 @@ final class IslandSettings {
         didSet { defaults.set(shelfRetention.rawValue, forKey: Key.shelfRetention) }
     }
 
+    var showsLevels: Bool {
+        didSet { defaults.set(showsLevels, forKey: Key.showsLevels) }
+    }
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         defaults.register(defaults: [
@@ -101,6 +106,7 @@ final class IslandSettings {
             Key.hapticFeedback: true,
             Key.shelfRetention: ShelfRetention.day.rawValue,
             Key.permissionTimeoutSeconds: 60,
+            Key.showsLevels: true,
         ])
         showsAppleMusic = defaults.bool(forKey: Key.showsAppleMusic)
         showsClaudeCode = defaults.bool(forKey: Key.showsClaudeCode)
@@ -116,6 +122,7 @@ final class IslandSettings {
         hapticFeedback = defaults.bool(forKey: Key.hapticFeedback)
         shelfRetention = ShelfRetention(rawValue: defaults.string(forKey: Key.shelfRetention) ?? "") ?? .day
         permissionTimeoutSeconds = defaults.integer(forKey: Key.permissionTimeoutSeconds)
+        showsLevels = defaults.bool(forKey: Key.showsLevels)
     }
 
     var enabledPages: [IslandPage] {

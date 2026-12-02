@@ -5,6 +5,7 @@ A dynamic island for the MacBook notch. It sits under the notch, expands on hove
 - **Apple Music**: current track and artwork, a progress bar you can drag to seek, Favorites, shuffle and repeat, and a sound output menu with the Mac's outputs and Music's AirPlay devices. Visualizer and controls take the artwork's color.
 - **Claude Code**: status of each session, with an alert when Claude needs your input or finishes.
 - **GitHub**: your open pull requests with CI status, and the reviews requested from you.
+- **Volume and brightness**: the volume, mute and brightness keys show their level in the island instead of the macOS overlay. Hold Option and Shift for finer steps.
 - **Shelf**: start dragging files anywhere and drop them on Keep, AirDrop or Zip. Files dropped together stay together as a stack, and stacks clear themselves after a delay you choose.
 
 ## Requirements
@@ -31,7 +32,7 @@ xcodebuild -project Island.xcodeproj -scheme Island -configuration Release -deri
 ditto build/Build/Products/Release/Island.app /Applications/Island.app
 ```
 
-On first use, macOS asks to let Island control Music. The app is signed ad hoc, so this prompt can come back after a rebuild.
+On first use, macOS asks to let Island control Music. To take over the volume and brightness keys, Island also needs Accessibility access: use **Grant Access…** in **Settings › General**. Without it, volume changes still show in the island, next to the macOS overlay. The app is signed ad hoc, so both permissions can need granting again after a rebuild.
 
 ## Connect Claude Code
 

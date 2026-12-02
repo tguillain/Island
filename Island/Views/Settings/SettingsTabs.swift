@@ -1,15 +1,22 @@
 import FileShelf
 import GitHub
+import MediaKeys
 import SwiftUI
 
 @MainActor
 enum SettingsTabs {
     static let width: CGFloat = 480
 
-    static func make(settings: IslandSettings, launchAtLogin: LaunchAtLogin, gitHub: GitHubMonitor, shelf: ShelfStore) -> [SettingsTab] {
+    static func make(
+        settings: IslandSettings,
+        launchAtLogin: LaunchAtLogin,
+        accessibility: AccessibilityAccess,
+        gitHub: GitHubMonitor,
+        shelf: ShelfStore
+    ) -> [SettingsTab] {
         [
             SettingsTab(title: "General", symbolName: "gearshape") {
-                GeneralSettingsTab(settings: settings, launchAtLogin: launchAtLogin).settingsPane()
+                GeneralSettingsTab(settings: settings, launchAtLogin: launchAtLogin, accessibility: accessibility).settingsPane()
             },
             SettingsTab(title: IslandPage.music.title, symbolName: IslandPage.music.symbolName) {
                 AppleMusicSettingsTab(settings: settings).settingsPane()

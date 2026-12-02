@@ -5,6 +5,7 @@ import ClaudeCode
 import FileShelf
 import GitHub
 import LoopbackReceiver
+import MediaKeys
 import NotchPanel
 import Observation
 import os
@@ -24,6 +25,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let gitHub = GitHubMonitor()
     private let shelf = ShelfStore()
     private let launchAtLogin = LaunchAtLogin()
+    private let accessibility = AccessibilityAccess()
+    private lazy var levelKeyTap = MediaKeyTap { [weak self] press in
+        self?.levelKeyHandler.handle(press) ?? false
+    }
+    private lazy var levelKeyHandler = LevelKeyHandler(audioOutput: audioOutput) { [weak self] level in
+        self?.model?.show(level)
+    }
     private lazy var hookReceiver = LoopbackHTTPReceiver(port: ClaudeCodeHooks.port) { [claudeCode] request, responder in
         let host = request.header(ClaudeCodeHooks.hostHeaderName)
         switch (request.method, request.path) {
@@ -43,7 +51,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
     private lazy var settingsWindow = SettingsWindowController(
-        tabs: SettingsTabs.make(settings: settings, launchAtLogin: launchAtLogin, gitHub: gitHub, shelf: shelf)
+        tabs: SettingsTabs.make(
+            settings: settings,
+            launchAtLogin: launchAtLogin,
+            accessibility: accessibility,
+            gitHub: gitHub,
+            shelf: shelf
+        )
     )
     private var appliedGitHubPolling: GitHubPolling?
     private var appliedScreenSelection: ScreenSelection?
@@ -58,6 +72,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         launchAtLogin.enableOnFirstLaunch()
         player.start()
         audioOutput.start()
+        audioOutput.onVolumeChange = { [weak self] volume in
+            guard let self, self.settings.showsLevels else {
+                return
+            }
+            self.model?.show(LevelHUD(volume: volume))
+        }
         shelf.startExpiryTimer()
         applySettings()
         startFileDragMonitor()
@@ -77,6 +97,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         audioOutput.stop()
         gitHub.stop()
         fileDragMonitor?.stop()
+        levelKeyTap.stop()
         hookReceiver.stop()
         tearDownIsland()
     }
@@ -89,6 +110,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             claudeCode.permissionTimeout = .seconds(settings.permissionTimeoutSeconds)
             applyGitHubPolling(GitHubPolling(isEnabled: settings.showsGitHub, refreshSeconds: settings.gitHubRefreshSeconds))
             applyScreenSelection(settings.screenSelection)
+            applyLevelKeys(showsLevels: settings.showsLevels, isAccessGranted: accessibility.isGranted)
         } onChange: { [weak self] in
             Task { @MainActor in
                 self?.applySettings()
@@ -117,6 +139,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         appliedScreenSelection = selection
         if !isInitialSelection {
             installIsland()
+        }
+    }
+
+    private func applyLevelKeys(showsLevels: Bool, isAccessGranted: Bool) {
+        guard showsLevels else {
+            levelKeyTap.stop()
+            accessibility.stopWatching()
+            return
+        }
+        guard isAccessGranted else {
+            accessibility.startWatching()
+            return
+        }
+        if !levelKeyTap.start() {
+            logger.error("Media key tap could not start")
         }
     }
 

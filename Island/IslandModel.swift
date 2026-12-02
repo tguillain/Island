@@ -12,6 +12,7 @@ enum IslandPresentation: Equatable {
     case alert(IslandAlert)
     case permission(PermissionPrompt)
     case fileDrop
+    case level(LevelHUD)
     case expanded
 }
 
@@ -26,7 +27,9 @@ final class IslandModel {
     static let alertContentHeight: CGFloat = 58
     static let permissionContentHeight: CGFloat = 104
     static let fileDropContentHeight: CGFloat = 112
+    static let levelEarWidth: CGFloat = 84
     static let collapseDelay: Duration = .milliseconds(250)
+    static let levelDisplayDuration: Duration = .milliseconds(1500)
 
     let geometry: NotchGeometry
     let player: AppleMusicPlayer
@@ -41,9 +44,11 @@ final class IslandModel {
     private(set) var targetedDropAction: ShelfDropAction?
     private var selectedPage: IslandPage = .music
     private(set) var alert: IslandAlert?
+    private(set) var level: LevelHUD?
     private(set) var unseenPages: Set<IslandPage> = []
     @ObservationIgnored private var hoverTask: Task<Void, Never>?
     @ObservationIgnored private var alertTask: Task<Void, Never>?
+    @ObservationIgnored private var levelTask: Task<Void, Never>?
 
     init(
         geometry: NotchGeometry,
@@ -78,6 +83,9 @@ final class IslandModel {
         }
         if isFileDragActive {
             return .fileDrop
+        }
+        if let level {
+            return .level(level)
         }
         if isExpanded {
             return .expanded
@@ -128,6 +136,8 @@ final class IslandModel {
             return CGSize(width: wideWidth, height: notch.height + Self.permissionContentHeight)
         case .fileDrop:
             return CGSize(width: wideWidth, height: notch.height + Self.fileDropContentHeight)
+        case .level:
+            return CGSize(width: notch.width + 2 * Self.levelEarWidth, height: notch.height)
         case .compact where showsCompactActivity:
             return CGSize(width: notch.width + 2 * compactEarWidth, height: notch.height)
         case .compact:
@@ -232,6 +242,18 @@ final class IslandModel {
                 return
             }
             self?.alert = nil
+        }
+    }
+
+    func show(_ level: LevelHUD) {
+        self.level = level
+        levelTask?.cancel()
+        levelTask = Task { [weak self] in
+            try? await Task.sleep(for: Self.levelDisplayDuration)
+            guard !Task.isCancelled else {
+                return
+            }
+            self?.level = nil
         }
     }
 

@@ -42,6 +42,10 @@ struct IslandView: View {
             case .permission(let prompt):
                 PermissionIslandView(prompt: prompt, monitor: model.claudeCode, notchHeight: model.geometry.notchSize.height)
                     .transition(.opacity)
+            case .level(let level):
+                LevelHUDView(hud: level, earWidth: model.earWidth, notchWidth: model.geometry.notchSize.width)
+                    .frame(height: model.geometry.notchSize.height)
+                    .transition(.opacity)
             case .compact:
                 CompactIslandView(model: model)
                     .transition(.opacity)
@@ -67,7 +71,7 @@ struct IslandView: View {
             Self.expandedCornerRadius
         case .alert:
             Self.alertCornerRadius
-        case .compact:
+        case .compact, .level:
             Self.compactCornerRadius
         }
         return UnevenRoundedRectangle(bottomLeadingRadius: radius, bottomTrailingRadius: radius, style: .continuous)
