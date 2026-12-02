@@ -27,6 +27,7 @@ final class IslandModel {
     static let expandedWidth: CGFloat = 400
     static let expandedContentHeight: CGFloat = 150
     static let alertContentHeight: CGFloat = 58
+    static let alertExtraLineHeight: CGFloat = 15
     static let permissionContentHeight: CGFloat = 104
     static let fileDropContentHeight: CGFloat = 112
     static let levelEarWidth: CGFloat = 84
@@ -139,8 +140,9 @@ final class IslandModel {
         switch presentation {
         case .expanded:
             return CGSize(width: wideWidth, height: notch.height + Self.expandedContentHeight)
-        case .alert:
-            return CGSize(width: wideWidth, height: notch.height + Self.alertContentHeight)
+        case .alert(let alert):
+            let extraLines = CGFloat(alert.messageLineCount - 1)
+            return CGSize(width: wideWidth, height: notch.height + Self.alertContentHeight + extraLines * Self.alertExtraLineHeight)
         case .permission:
             return CGSize(width: wideWidth, height: notch.height + Self.permissionContentHeight)
         case .fileDrop:

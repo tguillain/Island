@@ -40,7 +40,7 @@ struct SessionBoard: Sendable, Equatable {
         session.status = Self.status(after: kind, event: event)
         session.lastActivity = date
         sessionsByID[event.sessionID] = session
-        return Self.alert(for: session, previousStatus: previousStatus, kind: kind)
+        return Self.alert(for: session, previousStatus: previousStatus, event: event, kind: kind)
     }
 
     private mutating func pruneSessions(inactiveSince cutoff: Date) {
@@ -64,7 +64,12 @@ struct SessionBoard: Sendable, Equatable {
         }
     }
 
-    private static func alert(for session: ClaudeCodeSession, previousStatus: SessionStatus, kind: HookEventKind) -> ClaudeCodeAlert? {
+    private static func alert(
+        for session: ClaudeCodeSession,
+        previousStatus: SessionStatus,
+        event: HookEvent,
+        kind: HookEventKind
+    ) -> ClaudeCodeAlert? {
         guard kind != .permissionRequest else {
             return nil
         }
@@ -72,7 +77,11 @@ struct SessionBoard: Sendable, Equatable {
         case .needsInput(let message):
             ClaudeCodeAlert(kind: .needsInput, projectName: session.projectName, message: message)
         case .finished where previousStatus.isActive:
-            ClaudeCodeAlert(kind: .finished, projectName: session.projectName, message: finishedMessage)
+            ClaudeCodeAlert(
+                kind: .finished,
+                projectName: session.projectName,
+                message: ReplySummary.make(from: event.lastAssistantMessage) ?? finishedMessage
+            )
         case .idle, .working, .finished:
             nil
         }

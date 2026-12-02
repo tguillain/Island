@@ -17,11 +17,12 @@ struct AlertIslandView: View {
                     Text(alert.title)
                         .font(.system(size: 13, weight: .medium))
                         .foregroundStyle(.white)
+                        .lineLimit(1)
                     Text(alert.message)
                         .font(.system(size: 12))
                         .foregroundStyle(.white.opacity(0.65))
+                        .lineLimit(alert.messageLineCount)
                 }
-                .lineLimit(1)
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 18)

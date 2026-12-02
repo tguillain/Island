@@ -5,8 +5,21 @@ import Testing
 struct SessionBoardTests {
     private static let start = Date(timeIntervalSinceReferenceDate: 1_000_000)
 
-    private static func event(_ name: String, session: String = "s1", tool: String? = nil, message: String? = nil) -> HookEvent {
-        HookEvent(eventName: name, sessionID: session, workingDirectory: "/Users/me/Projects/dailybiz-api", toolName: tool, message: message)
+    private static func event(
+        _ name: String,
+        session: String = "s1",
+        tool: String? = nil,
+        message: String? = nil,
+        reply: String? = nil
+    ) -> HookEvent {
+        HookEvent(
+            eventName: name,
+            sessionID: session,
+            workingDirectory: "/Users/me/Projects/dailybiz-api",
+            toolName: tool,
+            message: message,
+            lastAssistantMessage: reply
+        )
     }
 
     @Test func tracksWorkingStatusThroughToolCalls() {
@@ -51,6 +64,22 @@ struct SessionBoardTests {
 
         _ = board.apply(Self.event("UserPromptSubmit"), at: Self.start)
         #expect(board.apply(Self.event("Stop"), at: Self.start)?.kind == .finished)
+    }
+
+    @Test func summarizesTheLastReplyWhenFinishing() {
+        var board = SessionBoard()
+        _ = board.apply(Self.event("UserPromptSubmit"), at: Self.start)
+
+        let alert = board.apply(Self.event("Stop", reply: "**Tests pass.**\n\nDetails follow."), at: Self.start)
+
+        #expect(alert?.message == "Tests pass.")
+    }
+
+    @Test func fallsBackWhenTheReplyIsMissing() {
+        var board = SessionBoard()
+        _ = board.apply(Self.event("UserPromptSubmit"), at: Self.start)
+
+        #expect(board.apply(Self.event("Stop"), at: Self.start)?.message == SessionBoard.finishedMessage)
     }
 
     @Test func removesEndedAndStaleSessions() {

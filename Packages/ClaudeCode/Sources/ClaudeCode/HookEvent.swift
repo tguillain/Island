@@ -17,6 +17,7 @@ struct HookEvent: Decodable, Sendable, Equatable {
     let workingDirectory: String?
     let toolName: String?
     let message: String?
+    let lastAssistantMessage: String?
 
     var kind: HookEventKind? {
         HookEventKind(rawValue: eventName)
@@ -37,5 +38,6 @@ struct HookEvent: Decodable, Sendable, Equatable {
         case workingDirectory = "cwd"
         case toolName = "tool_name"
         case message
+        case lastAssistantMessage = "last_assistant_message"
     }
 }

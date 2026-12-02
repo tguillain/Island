@@ -14,10 +14,11 @@ struct ClaudeCodeMonitorTests {
         monitor.onAlert = { alerts.append($0) }
 
         monitor.ingest(Self.payload(#"{"hook_event_name":"PreToolUse","session_id":"abc","cwd":"/tmp/island-app","tool_name":"Edit","tool_input":{"file_path":"a.swift"}}"#))
-        monitor.ingest(Self.payload(#"{"hook_event_name":"Stop","session_id":"abc","cwd":"/tmp/island-app","stop_hook_active":false}"#))
+        monitor.ingest(Self.payload(#"{"hook_event_name":"Stop","session_id":"abc","cwd":"/tmp/island-app","stop_hook_active":false,"last_assistant_message":"Done."}"#))
 
         #expect(monitor.sessions.map(\.projectName) == ["island-app"])
         #expect(alerts.map(\.kind) == [.finished])
+        #expect(alerts.map(\.message) == ["Done."])
         #expect(monitor.headline == nil)
     }
 
