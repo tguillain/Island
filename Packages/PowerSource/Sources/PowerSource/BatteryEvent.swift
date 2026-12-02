@@ -19,6 +19,13 @@ public enum BatteryEvent: Sendable, Equatable {
         self = .low(current)
     }
 
+    public var isLow: Bool {
+        if case .low = self {
+            return true
+        }
+        return false
+    }
+
     public var status: BatteryStatus {
         switch self {
         case .pluggedIn(let status), .low(let status):

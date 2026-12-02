@@ -91,14 +91,14 @@ final class IslandModel {
         if isFileDragActive {
             return .fileDrop
         }
+        if isExpanded {
+            return .expanded
+        }
         if let level {
             return .level(level)
         }
         if let batteryEvent {
             return .battery(batteryEvent)
-        }
-        if isExpanded {
-            return .expanded
         }
         if let alert {
             return .alert(alert)

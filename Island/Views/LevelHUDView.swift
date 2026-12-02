@@ -30,7 +30,7 @@ struct LevelHUDView: View {
     }
 }
 
-private struct LevelBar: View {
+struct LevelBar: View {
     let level: Double
 
     var body: some View {

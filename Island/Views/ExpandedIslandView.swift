@@ -2,6 +2,7 @@ import AppleMusic
 import ClaudeCode
 import FileShelf
 import GitHub
+import PowerSource
 import SwiftUI
 
 struct ExpandedIslandView: View {
@@ -24,13 +25,44 @@ struct ExpandedIslandView: View {
             PageIndicatorBar(pages: model.pages, selection: model.page, unseenPages: model.unseenPages, onSelect: model.select)
                 .frame(width: model.earWidth)
             Spacer(minLength: model.geometry.notchSize.width)
+            topBandTrailing
+                .frame(width: model.earWidth)
+                .animation(.easeInOut(duration: 0.18), value: model.level)
+                .animation(.easeInOut(duration: 0.18), value: model.batteryEvent)
+        }
+        .frame(height: model.geometry.notchSize.height)
+    }
+
+    @ViewBuilder
+    private var topBandTrailing: some View {
+        if let level = model.level {
+            HStack(spacing: 6) {
+                Image(systemName: level.symbolName)
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .contentTransition(.symbolEffect(.replace))
+                    .frame(width: 16)
+                LevelBar(level: level.displayedLevel)
+                    .frame(width: 48, height: 4)
+            }
+            .transition(.opacity)
+        } else if let event = model.batteryEvent {
+            HStack(spacing: 4) {
+                Image(systemName: event.isLow ? "exclamationmark.triangle.fill" : "bolt.fill")
+                    .foregroundStyle(event.isLow ? .red : .green)
+                Text("\(event.status.percentage) %")
+                    .monospacedDigit()
+                    .foregroundStyle(.white)
+            }
+            .font(.system(size: 11, weight: .medium))
+            .transition(.opacity)
+        } else {
             Text(model.page.title)
                 .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(.white.opacity(0.5))
                 .lineLimit(1)
-                .frame(width: model.earWidth)
+                .transition(.opacity)
         }
-        .frame(height: model.geometry.notchSize.height)
     }
 
     @ViewBuilder
