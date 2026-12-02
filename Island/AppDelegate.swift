@@ -8,6 +8,7 @@ import LoopbackReceiver
 import MediaKeys
 import NotchPanel
 import Observation
+import PowerSource
 import os
 
 @MainActor
@@ -26,6 +27,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let shelf = ShelfStore()
     private let launchAtLogin = LaunchAtLogin()
     private let accessibility = AccessibilityAccess()
+    private let powerSource = PowerSourceMonitor()
     private lazy var levelKeyTap = MediaKeyTap { [weak self] press in
         self?.levelKeyHandler.handle(press) ?? false
     }
@@ -78,6 +80,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
             self.model?.show(LevelHUD(volume: volume))
         }
+        powerSource.onEvent = { [weak self] event in
+            guard let self, self.settings.showsBattery else {
+                return
+            }
+            self.model?.show(event)
+        }
+        powerSource.start()
         shelf.startExpiryTimer()
         applySettings()
         startFileDragMonitor()
@@ -98,6 +107,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         gitHub.stop()
         fileDragMonitor?.stop()
         levelKeyTap.stop()
+        powerSource.stop()
         hookReceiver.stop()
         tearDownIsland()
     }

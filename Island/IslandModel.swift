@@ -5,6 +5,7 @@ import ClaudeCode
 import FileShelf
 import GitHub
 import NotchPanel
+import PowerSource
 import Observation
 
 enum IslandPresentation: Equatable {
@@ -13,6 +14,7 @@ enum IslandPresentation: Equatable {
     case permission(PermissionPrompt)
     case fileDrop
     case level(LevelHUD)
+    case battery(BatteryEvent)
     case expanded
 }
 
@@ -30,6 +32,8 @@ final class IslandModel {
     static let levelEarWidth: CGFloat = 84
     static let collapseDelay: Duration = .milliseconds(250)
     static let levelDisplayDuration: Duration = .milliseconds(1500)
+    static let batteryEarWidth: CGFloat = 104
+    static let batteryDisplayDuration: Duration = .seconds(3)
 
     let geometry: NotchGeometry
     let player: AppleMusicPlayer
@@ -45,10 +49,12 @@ final class IslandModel {
     private var selectedPage: IslandPage = .music
     private(set) var alert: IslandAlert?
     private(set) var level: LevelHUD?
+    private(set) var batteryEvent: BatteryEvent?
     private(set) var unseenPages: Set<IslandPage> = []
     @ObservationIgnored private var hoverTask: Task<Void, Never>?
     @ObservationIgnored private var alertTask: Task<Void, Never>?
     @ObservationIgnored private var levelTask: Task<Void, Never>?
+    @ObservationIgnored private var batteryTask: Task<Void, Never>?
 
     init(
         geometry: NotchGeometry,
@@ -86,6 +92,9 @@ final class IslandModel {
         }
         if let level {
             return .level(level)
+        }
+        if let batteryEvent {
+            return .battery(batteryEvent)
         }
         if isExpanded {
             return .expanded
@@ -138,6 +147,8 @@ final class IslandModel {
             return CGSize(width: wideWidth, height: notch.height + Self.fileDropContentHeight)
         case .level:
             return CGSize(width: notch.width + 2 * Self.levelEarWidth, height: notch.height)
+        case .battery:
+            return CGSize(width: notch.width + 2 * Self.batteryEarWidth, height: notch.height)
         case .compact where showsCompactActivity:
             return CGSize(width: notch.width + 2 * compactEarWidth, height: notch.height)
         case .compact:
@@ -254,6 +265,18 @@ final class IslandModel {
                 return
             }
             self?.level = nil
+        }
+    }
+
+    func show(_ event: BatteryEvent) {
+        batteryEvent = event
+        batteryTask?.cancel()
+        batteryTask = Task { [weak self] in
+            try? await Task.sleep(for: Self.batteryDisplayDuration)
+            guard !Task.isCancelled else {
+                return
+            }
+            self?.batteryEvent = nil
         }
     }
 

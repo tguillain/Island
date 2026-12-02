@@ -16,6 +16,7 @@
 		A10000000000000000000107 /* AudioOutput in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000207 /* AudioOutput */; };
 		A10000000000000000000108 /* MediaKeys in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000208 /* MediaKeys */; };
 		A10000000000000000000109 /* DisplayBrightness in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000209 /* DisplayBrightness */; };
+		A1000000000000000000010A /* PowerSource in Frameworks */ = {isa = PBXBuildFile; productRef = A1000000000000000000020A /* PowerSource */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -45,6 +46,7 @@
 				A10000000000000000000107 /* AudioOutput in Frameworks */,
 				A10000000000000000000108 /* MediaKeys in Frameworks */,
 				A10000000000000000000109 /* DisplayBrightness in Frameworks */,
+				A1000000000000000000010A /* PowerSource in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -105,6 +107,7 @@
 				A10000000000000000000207 /* AudioOutput */,
 				A10000000000000000000208 /* MediaKeys */,
 				A10000000000000000000209 /* DisplayBrightness */,
+				A1000000000000000000020A /* PowerSource */,
 			);
 			productName = Island;
 			productReference = A10000000000000000000301 /* Island.app */;
@@ -144,6 +147,7 @@
 				A10000000000000000001007 /* XCLocalSwiftPackageReference "Packages/AudioOutput" */,
 				A10000000000000000001008 /* XCLocalSwiftPackageReference "Packages/MediaKeys" */,
 				A10000000000000000001009 /* XCLocalSwiftPackageReference "Packages/DisplayBrightness" */,
+				A1000000000000000000100A /* XCLocalSwiftPackageReference "Packages/PowerSource" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = A10000000000000000000603 /* Products */;
@@ -325,6 +329,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/DisplayBrightness;
 		};
+		A1000000000000000000100A /* XCLocalSwiftPackageReference "Packages/PowerSource" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/PowerSource;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -372,6 +380,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A10000000000000000001009 /* XCLocalSwiftPackageReference "Packages/DisplayBrightness" */;
 			productName = DisplayBrightness;
+		};
+		A1000000000000000000020A /* PowerSource */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A1000000000000000000100A /* XCLocalSwiftPackageReference "Packages/PowerSource" */;
+			productName = PowerSource;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

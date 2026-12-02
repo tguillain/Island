@@ -34,6 +34,14 @@ struct GeneralSettingsTab: View {
                     .foregroundStyle(.secondary)
             }
             Section {
+                Toggle("Show charging and low battery", isOn: $settings.showsBattery)
+            } header: {
+                Text("Battery")
+            } footer: {
+                Text("The island shows the charge level when you plug in, and warns you at 20 % and 10 %.")
+                    .foregroundStyle(.secondary)
+            }
+            Section {
                 Toggle("Haptic feedback", isOn: $settings.hapticFeedback)
             } header: {
                 Text("Feedback")

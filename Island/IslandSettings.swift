@@ -25,6 +25,7 @@ final class IslandSettings {
         static let shelfRetention = "shelfRetention"
         static let permissionTimeoutSeconds = "permissionTimeoutSeconds"
         static let showsLevels = "showsLevels"
+        static let showsBattery = "showsBattery"
     }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -89,6 +90,10 @@ final class IslandSettings {
         didSet { defaults.set(showsLevels, forKey: Key.showsLevels) }
     }
 
+    var showsBattery: Bool {
+        didSet { defaults.set(showsBattery, forKey: Key.showsBattery) }
+    }
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         defaults.register(defaults: [
@@ -107,6 +112,7 @@ final class IslandSettings {
             Key.shelfRetention: ShelfRetention.day.rawValue,
             Key.permissionTimeoutSeconds: 60,
             Key.showsLevels: true,
+            Key.showsBattery: true,
         ])
         showsAppleMusic = defaults.bool(forKey: Key.showsAppleMusic)
         showsClaudeCode = defaults.bool(forKey: Key.showsClaudeCode)
@@ -123,6 +129,7 @@ final class IslandSettings {
         shelfRetention = ShelfRetention(rawValue: defaults.string(forKey: Key.shelfRetention) ?? "") ?? .day
         permissionTimeoutSeconds = defaults.integer(forKey: Key.permissionTimeoutSeconds)
         showsLevels = defaults.bool(forKey: Key.showsLevels)
+        showsBattery = defaults.bool(forKey: Key.showsBattery)
     }
 
     var enabledPages: [IslandPage] {

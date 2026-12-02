@@ -46,6 +46,10 @@ struct IslandView: View {
                 LevelHUDView(hud: level, earWidth: model.earWidth, notchWidth: model.geometry.notchSize.width)
                     .frame(height: model.geometry.notchSize.height)
                     .transition(.opacity)
+            case .battery(let event):
+                BatteryNoticeView(event: event, earWidth: model.earWidth, notchWidth: model.geometry.notchSize.width)
+                    .frame(height: model.geometry.notchSize.height)
+                    .transition(.opacity)
             case .compact:
                 CompactIslandView(model: model)
                     .transition(.opacity)
@@ -71,7 +75,7 @@ struct IslandView: View {
             Self.expandedCornerRadius
         case .alert:
             Self.alertCornerRadius
-        case .compact, .level:
+        case .compact, .level, .battery:
             Self.compactCornerRadius
         }
         return UnevenRoundedRectangle(bottomLeadingRadius: radius, bottomTrailingRadius: radius, style: .continuous)
