@@ -41,6 +41,14 @@ enum IslandPage: Int, CaseIterable, Identifiable, Codable {
         }
     }
 
+    static func ordered(from storedValues: [Int]) -> [IslandPage] {
+        var pages: [IslandPage] = []
+        for page in storedValues.compactMap(IslandPage.init(rawValue:)) where !pages.contains(page) {
+            pages.append(page)
+        }
+        return pages + allCases.filter { !pages.contains($0) }
+    }
+
     func moved(_ direction: SwipeDirection, within pages: [IslandPage]) -> IslandPage {
         guard let index = pages.firstIndex(of: self) else {
             return pages.first ?? self

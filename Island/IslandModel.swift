@@ -203,12 +203,13 @@ final class IslandModel {
 
     func openFromKeyboard() {
         hoverTask?.cancel()
-        if let alert, let alertPage = alert.page {
-            selectedPage = alertPage
-        }
+        let alertPage = alert?.page
         alert = nil
         isHoldingAlert = false
         setExpanded(true)
+        if let alertPage {
+            select(alertPage)
+        }
     }
 
     func collapse() {
@@ -380,6 +381,9 @@ final class IslandModel {
             isHoldingAlert = true
             alertTask?.cancel()
             return
+        }
+        if !isExpanded, let defaultPage = settings.defaultPage, settings.isEnabled(defaultPage) {
+            selectedPage = defaultPage
         }
         if !isExpanded {
             haptics.islandOpened()

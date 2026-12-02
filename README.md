@@ -87,7 +87,7 @@ Alerts drop down from the notch and open what they announce: the Claude Code ses
 - Opens from the keyboard with ⌃⌥I: ← and → change page, Return opens the latest alert, Esc closes it
 - Light haptic feedback on Force Touch trackpads
 - Updates itself from `main` with one click
-- Every module can be turned off in **Settings**
+- Every page can be reordered or turned off in **Settings**, and you choose which one opens first
 
 ## Requirements
 

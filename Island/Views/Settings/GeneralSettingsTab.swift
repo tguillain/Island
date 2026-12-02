@@ -17,6 +17,23 @@ struct GeneralSettingsTab: View {
                 ))
             }
             Section {
+                Picker("Open on", selection: $settings.defaultPage) {
+                    Text("Last page viewed").tag(IslandPage?.none)
+                    Divider()
+                    ForEach(settings.pageOrder) { page in
+                        Text(page.title).tag(IslandPage?.some(page))
+                    }
+                }
+                ForEach(settings.pageOrder) { page in
+                    PageOrderRow(settings: settings, page: page)
+                }
+            } header: {
+                Text("Pages")
+            } footer: {
+                Text("The order of the icons at the top of the island and of two-finger swipes. Hidden pages stay in place for when you turn them back on.")
+                    .foregroundStyle(.secondary)
+            }
+            Section {
                 DisplayPicker(settings: settings)
             } header: {
                 Text("Display")
@@ -179,5 +196,41 @@ private struct UpdateStatusRow: View {
         case .unknown, .checking, .upToDate, .installing:
             nil
         }
+    }
+}
+
+private struct PageOrderRow: View {
+    let settings: IslandSettings
+    let page: IslandPage
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: page.symbolName)
+                .frame(width: 18)
+                .foregroundStyle(.secondary)
+            Text(page.title)
+                .foregroundStyle(settings.isEnabled(page) ? .primary : .secondary)
+            if !settings.isEnabled(page) {
+                Text("Hidden")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            Button {
+                settings.move(page, by: -1)
+            } label: {
+                Image(systemName: "chevron.up")
+            }
+            .disabled(settings.pageOrder.first == page)
+            .help("Move \(page.title) up")
+            Button {
+                settings.move(page, by: 1)
+            } label: {
+                Image(systemName: "chevron.down")
+            }
+            .disabled(settings.pageOrder.last == page)
+            .help("Move \(page.title) down")
+        }
+        .buttonStyle(.borderless)
     }
 }

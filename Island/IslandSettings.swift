@@ -29,6 +29,8 @@ final class IslandSettings {
         static let checksForUpdates = "checksForUpdates"
         static let showsAlertHistory = "showsAlertHistory"
         static let keyboardShortcut = "keyboardShortcut"
+        static let pageOrder = "pageOrder"
+        static let defaultPage = "defaultPage"
     }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -109,6 +111,14 @@ final class IslandSettings {
         didSet { defaults.set(keyboardShortcut.rawValue, forKey: Key.keyboardShortcut) }
     }
 
+    var pageOrder: [IslandPage] {
+        didSet { defaults.set(pageOrder.map(\.rawValue), forKey: Key.pageOrder) }
+    }
+
+    var defaultPage: IslandPage? {
+        didSet { defaults.set(defaultPage?.rawValue ?? -1, forKey: Key.defaultPage) }
+    }
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         defaults.register(defaults: [
@@ -131,6 +141,7 @@ final class IslandSettings {
             Key.checksForUpdates: true,
             Key.showsAlertHistory: true,
             Key.keyboardShortcut: KeyboardShortcut.controlOptionI.rawValue,
+            Key.defaultPage: -1,
         ])
         showsAppleMusic = defaults.bool(forKey: Key.showsAppleMusic)
         showsClaudeCode = defaults.bool(forKey: Key.showsClaudeCode)
@@ -150,11 +161,13 @@ final class IslandSettings {
         showsBattery = defaults.bool(forKey: Key.showsBattery)
         checksForUpdates = defaults.bool(forKey: Key.checksForUpdates)
         showsAlertHistory = defaults.bool(forKey: Key.showsAlertHistory)
+        pageOrder = IslandPage.ordered(from: defaults.array(forKey: Key.pageOrder) as? [Int] ?? [])
+        defaultPage = IslandPage(rawValue: defaults.integer(forKey: Key.defaultPage))
         keyboardShortcut = KeyboardShortcut(rawValue: defaults.string(forKey: Key.keyboardShortcut) ?? "") ?? .controlOptionI
     }
 
     var enabledPages: [IslandPage] {
-        IslandPage.allCases.filter(isEnabled)
+        pageOrder.filter(isEnabled)
     }
 
     func isEnabled(_ page: IslandPage) -> Bool {
@@ -170,6 +183,13 @@ final class IslandSettings {
         case .alerts:
             showsAlertHistory
         }
+    }
+
+    func move(_ page: IslandPage, by offset: Int) {
+        guard let index = pageOrder.firstIndex(of: page), pageOrder.indices.contains(index + offset) else {
+            return
+        }
+        pageOrder.swapAt(index, index + offset)
     }
 
     func isLastEnabled(_ page: IslandPage) -> Bool {
