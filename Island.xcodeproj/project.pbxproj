@@ -20,6 +20,7 @@
 
 /* Begin PBXFileReference section */
 		A10000000000000000000301 /* Island.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Island.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000302 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -54,8 +55,17 @@
 			isa = PBXGroup;
 			children = (
 				A10000000000000000000401 /* Island */,
+				A10000000000000000000604 /* Config */,
 				A10000000000000000000603 /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		A10000000000000000000604 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				A10000000000000000000302 /* Signing.xcconfig */,
+			);
+			path = Config;
 			sourceTree = "<group>";
 		};
 		A10000000000000000000603 /* Products */ = {
@@ -205,8 +215,8 @@
 		};
 		A10000000000000000000921 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = A10000000000000000000302 /* Signing.xcconfig */;
 			buildSettings = {
-				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
@@ -230,8 +240,8 @@
 		};
 		A10000000000000000000922 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = A10000000000000000000302 /* Signing.xcconfig */;
 			buildSettings = {
-				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;

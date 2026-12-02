@@ -32,7 +32,15 @@ xcodebuild -project Island.xcodeproj -scheme Island -configuration Release -deri
 ditto build/Build/Products/Release/Island.app /Applications/Island.app
 ```
 
-On first use, macOS asks to let Island control Music. To take over the volume and brightness keys, Island also needs Accessibility access: use **Grant Access…** in **Settings › General**. Without it, volume changes still show in the island, next to the macOS overlay. The app is signed ad hoc, so both permissions can need granting again after a rebuild.
+On first use, macOS asks to let Island control Music. To take over the volume and brightness keys, Island also needs Accessibility access: use **Grant Access…** in **Settings › General**. Without it, volume changes still show in the island, next to the macOS overlay.
+
+By default the app is signed ad hoc, and macOS forgets these permissions after each rebuild. To keep them, create a local signing certificate once; builds then sign with it:
+
+```bash
+scripts/create-signing-identity.sh
+```
+
+The script adds an "Island Local Signing" certificate to the login keychain and writes `Config/Signing.local.xcconfig`, which git ignores. The first build after it may ask to let `codesign` use the key: choose **Always Allow**.
 
 ## Connect Claude Code
 
