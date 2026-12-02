@@ -89,6 +89,12 @@ Alerts drop down from the notch and open what they announce: the Claude Code ses
 - Updates itself from `main` with one click
 - Every page can be reordered or turned off in **Settings**, and you choose which one opens first
 
+## Install
+
+Download `Island-<version>.zip` from the [latest release](https://github.com/tguillain/Island/releases/latest), unzip it and move **Island** to `/Applications`. Island isn't notarized by Apple, so macOS blocks the first launch: open **System Settings › Privacy & Security** and choose **Open Anyway** next to the message about Island. Then connect Claude Code as described below.
+
+A release build doesn't update itself; download the next release to update. To build from source and get one-click updates from `main`, follow the steps below.
+
 ## Requirements
 
 - macOS 14 or later, ideally on a Mac with a notch
@@ -154,6 +160,14 @@ The images in this README are rendered from sample data by the app itself. To re
 
 ```bash
 scripts/readme-screenshots.sh
+```
+
+## Release
+
+To publish a version, push `main`, then run the release script. It builds a universal Release app with that version, zips it, tags the commit and creates the GitHub release with notes generated from the commits since the last one. Without `--publish`, it only builds the zip in `build/release`.
+
+```bash
+scripts/release.sh 0.2.0 --publish
 ```
 
 ## Privacy
