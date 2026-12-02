@@ -16,13 +16,33 @@ struct CatalogArtworkQueryTests {
         #expect(CatalogArtworkQuery.baseTitle(of: "Night lines") == "Night lines")
     }
 
-    @Test func searchURLUsesArtistAlbumAndCountry() throws {
-        let url = try #require(CatalogArtworkQuery.searchURL(artist: "Neon coast", album: "Heaven / Hell - Single", country: "FR"))
-        let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+    @Test func stripsEditionsInParenthesesOrBrackets() {
+        #expect(CatalogArtworkQuery.baseTitle(of: "Honeycomb (Deluxe Edition)") == "Honeycomb")
+        #expect(CatalogArtworkQuery.baseTitle(of: "Abbey Road [2019 Mix] (Remastered)") == "Abbey Road")
+        #expect(CatalogArtworkQuery.baseTitle(of: "(What's the Story) Morning Glory?") == "(What's the Story) Morning Glory?")
+        #expect(CatalogArtworkQuery.baseTitle(of: "(Untitled)") == "(Untitled)")
+    }
 
-        #expect(items.contains(URLQueryItem(name: "term", value: "Neon coast Heaven / Hell")))
-        #expect(items.contains(URLQueryItem(name: "entity", value: "album")))
-        #expect(items.contains(URLQueryItem(name: "country", value: "FR")))
+    @Test func searchesTheSongFirstThenTheAlbum() throws {
+        let searches = CatalogArtworkQuery.searches(artist: "Jitwam", title: "I'm a Rock", album: "Honeycomb (Deluxe Edition)", country: "FR")
+        let items = searches.map { URLComponents(url: $0.url, resolvingAgainstBaseURL: false)?.queryItems ?? [] }
+
+        #expect(searches.map(\.acceptsAnyResult) == [false, true])
+        #expect(items[0].contains(URLQueryItem(name: "term", value: "Jitwam I'm a Rock")))
+        #expect(items[0].contains(URLQueryItem(name: "entity", value: "song")))
+        #expect(items[1].contains(URLQueryItem(name: "term", value: "Jitwam Honeycomb")))
+        #expect(items[1].contains(URLQueryItem(name: "entity", value: "album")))
+        #expect(items[1].contains(URLQueryItem(name: "country", value: "FR")))
+    }
+
+    @Test func songSearchesOnlyAcceptTheTracksAlbum() {
+        let results = [Self.album("I'm a Rock - Single", id: 1), Self.album("Honeycomb (Deluxe Edition)", id: 2)]
+
+        let deluxe = CatalogArtworkQuery.artworkURL(in: results, album: "Honeycomb (Deluxe Edition)", pixelSize: 300, acceptsAnyResult: false)
+        let unrelated = CatalogArtworkQuery.artworkURL(in: [Self.album("Other", id: 3)], album: "Honeycomb", pixelSize: 300, acceptsAnyResult: false)
+
+        #expect(deluxe?.absoluteString.contains("/2/") == true)
+        #expect(unrelated == nil)
     }
 
     @Test func prefersExactAlbumMatchAndResizesArtwork() {

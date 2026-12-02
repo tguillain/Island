@@ -203,7 +203,7 @@ public final class AppleMusicPlayer {
             return
         }
         artworkTask = Task { [weak self, catalogLoader] in
-            let data = await catalogLoader.artworkData(artist: track.artist, album: track.album)
+            let data = await catalogLoader.artworkData(artist: track.artist, title: track.title, album: track.album)
             guard !Task.isCancelled, let data, let image = NSImage(data: data) else {
                 return
             }
