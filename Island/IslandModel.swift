@@ -48,6 +48,7 @@ final class IslandModel {
     let alertHistory: AlertHistory
     let haptics: HapticFeedback
     private(set) var isExpanded = false
+    private(set) var isArtworkEnlarged = false
     private(set) var isFileDragActive = false
     private(set) var targetedDropAction: ShelfDropAction?
     private var selectedPage: IslandPage = .music
@@ -147,7 +148,7 @@ final class IslandModel {
         let wideWidth = max(Self.expandedWidth, notch.width + 2 * Self.widestCompactEarWidth)
         switch presentation {
         case .expanded:
-            return CGSize(width: wideWidth, height: notch.height + Self.expandedContentHeight)
+            return CGSize(width: wideWidth, height: notch.height + Self.expandedContentHeight + expandedExtraHeight)
         case .alert(let alert):
             let extraLines = CGFloat(alert.messageLineCount - 1)
             return CGSize(width: wideWidth, height: notch.height + Self.alertContentHeight + extraLines * Self.alertExtraLineHeight)
@@ -166,6 +167,10 @@ final class IslandModel {
         }
     }
 
+    private var expandedExtraHeight: CGFloat {
+        isArtworkEnlarged && page == .music ? ArtworkMetrics.enlargedExtraHeight : 0
+    }
+
     var earWidth: CGFloat {
         (islandSize.width - geometry.notchSize.width) / 2
     }
@@ -176,7 +181,7 @@ final class IslandModel {
 
     var canvasFrame: CGRect {
         let width = max(Self.expandedWidth, geometry.notchSize.width + 2 * Self.widestCompactEarWidth) + 80
-        let height = geometry.notchSize.height + Self.expandedContentHeight + 40
+        let height = geometry.notchSize.height + Self.expandedContentHeight + ArtworkMetrics.enlargedExtraHeight + 40
         return geometry.topCenteredRect(size: CGSize(width: width, height: height))
     }
 
@@ -322,6 +327,10 @@ final class IslandModel {
         }
     }
 
+    func artworkEnlargedChanged(_ isEnlarged: Bool) {
+        isArtworkEnlarged = isEnlarged
+    }
+
     func clearAlertHistory() {
         alertHistory.clear()
         unseenPages.remove(.alerts)
@@ -337,6 +346,7 @@ final class IslandModel {
     private func setExpanded(_ expanded: Bool) {
         guard expanded else {
             isExpanded = false
+            isArtworkEnlarged = false
             if isHoldingAlert {
                 isHoldingAlert = false
                 alert = nil

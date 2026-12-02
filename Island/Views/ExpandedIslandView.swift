@@ -69,7 +69,7 @@ struct ExpandedIslandView: View {
     private func content(for page: IslandPage) -> some View {
         switch page {
         case .music:
-            AppleMusicExpandedView(player: model.player) {
+            AppleMusicExpandedView(player: model.player, onArtworkEnlargedChange: model.artworkEnlargedChanged) {
                 SoundOutputMenu(audioOutput: model.audioOutput, player: model.player)
             }
         case .claudeCode:

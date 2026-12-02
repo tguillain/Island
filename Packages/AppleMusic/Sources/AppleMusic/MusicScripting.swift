@@ -13,6 +13,15 @@ enum MusicCommand: String {
 
 @MainActor
 struct MusicScripting {
+    private static let revealScript = """
+    tell application "Music"
+        try
+            reveal current track
+        end try
+        activate
+    end tell
+    """
+
     static let bundleIdentifier = "com.apple.Music"
     static let playerInfoNotification = Notification.Name("com.apple.Music.playerInfo")
 
@@ -54,6 +63,10 @@ struct MusicScripting {
 
     func send(_ command: MusicCommand) {
         run("tell application \"Music\" to \(command.rawValue)")
+    }
+
+    func revealCurrentTrack() {
+        run(Self.revealScript)
     }
 
     func playerPosition() -> TimeInterval? {

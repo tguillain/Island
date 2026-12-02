@@ -2,10 +2,17 @@ import SwiftUI
 
 public struct AppleMusicExpandedView<Accessory: View>: View {
     private let player: AppleMusicPlayer
+    private let onArtworkEnlargedChange: (Bool) -> Void
     private let accessory: Accessory
+    @State private var isArtworkEnlarged = false
 
-    public init(player: AppleMusicPlayer, @ViewBuilder accessory: () -> Accessory) {
+    public init(
+        player: AppleMusicPlayer,
+        onArtworkEnlargedChange: @escaping (Bool) -> Void = { _ in },
+        @ViewBuilder accessory: () -> Accessory
+    ) {
         self.player = player
+        self.onArtworkEnlargedChange = onArtworkEnlargedChange
         self.accessory = accessory()
     }
 
@@ -22,11 +29,12 @@ public struct AppleMusicExpandedView<Accessory: View>: View {
             }
         }
         .onAppear(perform: player.refreshDetails)
+        .onDisappear { setArtworkEnlarged(false) }
     }
 
     private func header(_ track: Track) -> some View {
         HStack(spacing: 14) {
-            ArtworkView(image: player.artwork, size: 56)
+            artworkButton(track)
             VStack(alignment: .leading, spacing: 2) {
                 Text(track.title)
                     .font(.system(size: 15, weight: .medium))
@@ -36,9 +44,60 @@ public struct AppleMusicExpandedView<Accessory: View>: View {
                     .foregroundStyle(MusicPalette.secondaryText)
             }
             .lineLimit(1)
+            .opacity(isArtworkEnlarged ? 0.55 : 1)
             Spacer(minLength: 8)
             favoriteButton
         }
+    }
+
+    private func artworkButton(_ track: Track) -> some View {
+        Button(action: player.revealInMusic) {
+            ArtworkView(image: player.artwork, size: isArtworkEnlarged ? ArtworkMetrics.enlargedSize : ArtworkMetrics.size)
+                .overlay(alignment: .bottom) {
+                    if isArtworkEnlarged {
+                        artworkCaption(track)
+                            .transition(.opacity)
+                    }
+                }
+                .clipShape(RoundedRectangle(cornerRadius: (isArtworkEnlarged ? ArtworkMetrics.enlargedSize : ArtworkMetrics.size) * 0.22, style: .continuous))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover(perform: setArtworkEnlarged)
+        .help("Open in Music")
+        .accessibilityLabel("Open \(track.album) in Music")
+    }
+
+    private func artworkCaption(_ track: Track) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(track.album)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(.white)
+                .lineLimit(2)
+            Text(track.artist)
+                .font(.system(size: 10))
+                .foregroundStyle(.white.opacity(0.75))
+                .lineLimit(1)
+            Label("Open in Music", systemImage: "arrow.up.right")
+                .labelStyle(.titleAndIcon)
+                .font(.system(size: 10, weight: .medium))
+                .foregroundStyle(player.artworkAccentColor ?? .white)
+                .padding(.top, 3)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .background(.black.opacity(0.62))
+    }
+
+    private func setArtworkEnlarged(_ isEnlarged: Bool) {
+        guard isEnlarged != isArtworkEnlarged else {
+            return
+        }
+        withAnimation(.spring(response: 0.38, dampingFraction: 0.78)) {
+            isArtworkEnlarged = isEnlarged
+        }
+        onArtworkEnlargedChange(isEnlarged)
     }
 
     private var favoriteButton: some View {

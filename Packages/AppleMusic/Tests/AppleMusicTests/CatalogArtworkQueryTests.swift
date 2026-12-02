@@ -61,6 +61,23 @@ struct CatalogArtworkQueryTests {
         #expect(first?.absoluteString.contains("/1/") == true)
     }
 
+    @Test func opensTheSongPageInMusic() {
+        let song = CatalogAlbum(
+            collectionName: "Honeycomb (Deluxe Edition)",
+            artworkUrl100: nil,
+            trackViewUrl: URL(string: "https://music.apple.com/fr/album/im-a-rock/1779800061?i=1779800066&uo=4"),
+            collectionViewUrl: URL(string: "https://music.apple.com/fr/album/honeycomb/1779800061?uo=4")
+        )
+        let album = CatalogAlbum(
+            collectionName: "Honeycomb",
+            artworkUrl100: nil,
+            collectionViewUrl: URL(string: "https://music.apple.com/fr/album/honeycomb/1452887644?uo=4")
+        )
+
+        #expect(CatalogArtworkQuery.musicAppURL(for: song)?.absoluteString == "music://music.apple.com/fr/album/im-a-rock/1779800061?i=1779800066")
+        #expect(CatalogArtworkQuery.musicAppURL(for: album)?.absoluteString == "music://music.apple.com/fr/album/honeycomb/1452887644")
+    }
+
     @Test func returnsNilWithoutResults() {
         #expect(CatalogArtworkQuery.artworkURL(in: [], album: "Night lines", pixelSize: 300) == nil)
     }

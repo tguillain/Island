@@ -3,6 +3,8 @@ import Foundation
 struct CatalogAlbum: Decodable, Sendable, Equatable {
     let collectionName: String
     let artworkUrl100: URL?
+    var trackViewUrl: URL?
+    var collectionViewUrl: URL?
 }
 
 struct CatalogSearchResponse: Decodable, Sendable {
@@ -39,15 +41,33 @@ enum CatalogArtworkQuery {
         return title
     }
 
-    static func artworkURL(in results: [CatalogAlbum], album: String, pixelSize: Int, acceptsAnyResult: Bool = true) -> URL? {
+    static func match(in results: [CatalogAlbum], album: String, acceptsAnyResult: Bool) -> CatalogAlbum? {
         let base = baseTitle(of: album)
         let exactMatch = results.first { $0.collectionName.caseInsensitiveCompare(album) == .orderedSame }
         let looseMatch = results.first { result in
             baseTitle(of: result.collectionName).caseInsensitiveCompare(base) == .orderedSame
                 || result.collectionName.localizedCaseInsensitiveContains(base)
         }
-        let fallback = acceptsAnyResult ? results.first : nil
-        guard let thumbnail = (exactMatch ?? looseMatch ?? fallback)?.artworkUrl100 else {
+        return exactMatch ?? looseMatch ?? (acceptsAnyResult ? results.first : nil)
+    }
+
+    static func musicAppURL(for match: CatalogAlbum) -> URL? {
+        guard
+            let pageURL = match.trackViewUrl ?? match.collectionViewUrl,
+            var components = URLComponents(url: pageURL, resolvingAgainstBaseURL: false)
+        else {
+            return nil
+        }
+        components.scheme = "music"
+        components.queryItems = components.queryItems?.filter { $0.name != "uo" }
+        if components.queryItems?.isEmpty == true {
+            components.queryItems = nil
+        }
+        return components.url
+    }
+
+    static func artworkURL(in results: [CatalogAlbum], album: String, pixelSize: Int, acceptsAnyResult: Bool = true) -> URL? {
+        guard let thumbnail = match(in: results, album: album, acceptsAnyResult: acceptsAnyResult)?.artworkUrl100 else {
             return nil
         }
         let resized = thumbnail.absoluteString.replacingOccurrences(of: thumbnailToken, with: "\(pixelSize)x\(pixelSize)bb")

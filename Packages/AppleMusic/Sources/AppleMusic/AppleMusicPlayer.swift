@@ -79,6 +79,19 @@ public final class AppleMusicPlayer {
         return min(elapsed, track?.duration ?? elapsed)
     }
 
+    public func revealInMusic() {
+        guard !isPreview, let track else {
+            return
+        }
+        Task { [catalogLoader, scripting] in
+            if let url = await catalogLoader.musicAppURL(artist: track.artist, title: track.title, album: track.album) {
+                NSWorkspace.shared.open(url)
+            } else {
+                scripting.revealCurrentTrack()
+            }
+        }
+    }
+
     public func togglePlayPause() {
         scripting.send(.playPause)
     }
