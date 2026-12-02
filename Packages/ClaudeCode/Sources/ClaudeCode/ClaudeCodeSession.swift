@@ -47,4 +47,11 @@ public struct ClaudeCodeAlert: Sendable, Equatable {
     public let projectName: String
     public let message: String
     public let hostBundleIdentifier: String?
+
+    public init(kind: Kind, projectName: String, message: String, hostBundleIdentifier: String?) {
+        self.kind = kind
+        self.projectName = projectName
+        self.message = message
+        self.hostBundleIdentifier = hostBundleIdentifier
+    }
 }

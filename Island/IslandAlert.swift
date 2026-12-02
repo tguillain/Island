@@ -62,9 +62,29 @@ struct IslandAlert: Identifiable, Equatable, Codable {
         )
     }
 
-    private init(page: IslandPage?, title: String, message: String, symbolName: String, tint: Color, target: Target) {
+    func backdated(by interval: TimeInterval) -> IslandAlert {
+        IslandAlert(
+            page: page,
+            title: title,
+            message: message,
+            symbolName: symbolName,
+            tint: tint,
+            target: target,
+            date: date.addingTimeInterval(-interval)
+        )
+    }
+
+    private init(
+        page: IslandPage?,
+        title: String,
+        message: String,
+        symbolName: String,
+        tint: Color,
+        target: Target,
+        date: Date = Date()
+    ) {
         id = UUID()
-        date = Date()
+        self.date = date
         self.page = page
         self.title = title
         self.message = message

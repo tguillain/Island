@@ -1,14 +1,92 @@
-# Island
+<p align="center">
+  <img src=".github/readme/icon.png" width="128" alt="Island icon">
+</p>
 
-A dynamic island for the MacBook notch. It sits under the notch, expands on hover, and pages between modules with a two-finger horizontal swipe.
+<h1 align="center">Island</h1>
 
-- **Apple Music**: current track and artwork, a progress bar you can drag to seek, Favorites, shuffle and repeat, and a sound output menu with the Mac's outputs and Music's AirPlay devices. Visualizer and controls take the artwork's color.
-- **Claude Code**: status of each session, with an alert when Claude needs your input or finishes.
-- **GitHub**: your open pull requests with CI status, and the reviews requested from you. Each row offers the next step: approve a review request, re-run failed checks, or merge an approved pull request after a confirming second click.
-- **Volume and brightness**: the volume, mute and brightness keys show their level in the island instead of the macOS overlay. Hold Option and Shift for finer steps.
-- **Battery**: the charge level slides out of the notch when you plug in, and a warning shows at 20 % and 10 %.
-- **Shelf**: start dragging files anywhere and drop them on Keep, AirDrop or Zip. Files dropped together stay together as a stack, and stacks clear themselves after a delay you choose.
-- **Alerts**: the last 20 alerts, newest first, kept across restarts. Click one to act on it, like the alert itself.
+<p align="center">
+  <strong>A Dynamic Island for your MacBook's notch.</strong><br>
+  Your music, your Claude Code sessions, your pull requests and your files, one hover away.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/macOS-14%2B-black?logo=apple" alt="macOS 14 or later">
+  <img src="https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white" alt="Swift 6">
+  <img src="https://img.shields.io/badge/SwiftUI-native-0A84FF" alt="Native SwiftUI">
+</p>
+
+<p align="center">
+  <img src=".github/readme/music.png" width="640" alt="Island expanded under the notch, playing a track in Apple Music">
+</p>
+
+The notch is the most visible spot on your screen and it does nothing. Island turns it into a small, quiet control center: it stays the size of the notch until something happens, slides out to tell you, and opens on hover. Swipe sideways with two fingers to move between pages.
+
+<p align="center">
+  <img src=".github/readme/compact.png" width="640" alt="The closed island showing artwork, Claude Code, GitHub, shelf and equalizer indicators beside the notch">
+</p>
+
+## What it does
+
+### Know when Claude Code needs you
+
+Every Claude Code session shows up live: what it is running, what it waits for, when it finished. When Claude asks for permission, allow or deny right from the notch. When it finishes, the alert gives you the first lines of its answer, and a click brings back the app it runs in.
+
+<table>
+  <tr>
+    <td><img src=".github/readme/claude-code.png" alt="Claude Code sessions: one running an edit, one waiting for permission, one done"></td>
+    <td><img src=".github/readme/permission.png" alt="A permission request for a Bash command with Deny and Allow buttons"></td>
+  </tr>
+</table>
+
+### Move your pull requests forward
+
+Your open pull requests and the reviews you owe, with CI status. Each row offers the next step: **Approve** a review, **Re-run** failed checks, or **Merge** once it is approved, with a confirming second click. Alerts tell you when CI fails or passes, or when someone asks for your review.
+
+<p align="center">
+  <img src=".github/readme/github.png" width="640" alt="Three pull requests with Re-run, Approve and Merge buttons">
+</p>
+
+### Control Apple Music
+
+Artwork, a progress bar you can drag to seek, Favorites, shuffle and repeat, and a sound output menu with the Mac's outputs and AirPlay devices. The visualizer and the controls take the colors of the artwork.
+
+### Volume, brightness and battery, without the overlay
+
+The volume, mute and brightness keys show their level beside the notch instead of the big macOS overlay. Hold Option and Shift for finer steps. Plugging in shows the charge, and the island warns you at 20 % and 10 %. If the island is already open, it stays open and shows the level in its corner.
+
+<table>
+  <tr>
+    <td><img src=".github/readme/volume.png" alt="Volume level beside the notch"></td>
+    <td><img src=".github/readme/charging.png" alt="Charging at 47 % beside the notch"></td>
+  </tr>
+</table>
+
+### A shelf for your files
+
+Start dragging files anywhere and the island opens with three targets: **Keep**, **AirDrop** and **Zip**. Files dropped together stay together as a stack you can drag back out, and stacks clear themselves after a delay you choose.
+
+<p align="center">
+  <img src=".github/readme/shelf.png" width="640" alt="The shelf holding three stacks of files">
+</p>
+
+### Never miss an alert
+
+Alerts drop down from the notch and open what they announce: the Claude Code session, the pull request, or an Island update. The last 20 stay on the Alerts page, across restarts.
+
+<table>
+  <tr>
+    <td><img src=".github/readme/alert.png" alt="An alert summarizing Claude's last answer"></td>
+    <td><img src=".github/readme/alerts.png" alt="The Alerts page listing recent alerts"></td>
+  </tr>
+</table>
+
+### Stays out of your way
+
+- Native SwiftUI, with no Dock icon and nothing running in the cloud
+- Picks the display with a notch, or the one you choose
+- Light haptic feedback on Force Touch trackpads
+- Updates itself from `main` with one click
+- Every module can be turned off in **Settings**
 
 ## Requirements
 
@@ -25,7 +103,7 @@ xcodebuild -project Island.xcodeproj -scheme Island -configuration Debug -derive
 open build/Build/Products/Debug/Island.app
 ```
 
-Island has no Dock icon. Right-click the island to open **Settings…** or to quit. Alerts open what they announce when clicked: the Claude Code session's app, the pull request, or the update. Settings cover launch at login, hover and alert timing, which modules show, artwork lookup, Claude Code hook status and GitHub refresh.
+Island has no Dock icon. Right-click the island to open **Settings…** or to quit. Settings cover launch at login, hover and alert timing, which modules show, artwork lookup, Claude Code hook status and GitHub refresh.
 
 To install or update Island in `/Applications`, run the install script. It builds the Release configuration, quits the running copy, replaces it and starts the new one. Launch at login is turned on the first time Island runs, and keeps working across updates installed this way.
 
@@ -69,6 +147,12 @@ Each module in `Packages/` is a Swift package with its own tests. To run them wi
 
 ```bash
 for package in Packages/*/; do (cd "$package" && swift test); done
+```
+
+The images in this README are rendered from sample data by the app itself. To refresh them after a UI change:
+
+```bash
+scripts/readme-screenshots.sh
 ```
 
 ## Privacy

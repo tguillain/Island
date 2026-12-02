@@ -35,6 +35,26 @@ public struct PullRequestSummary: Identifiable, Sendable, Equatable {
     public let ciState: CIState
     public let isApproved: Bool
 
+    public init(
+        number: Int,
+        title: String,
+        repository: String,
+        url: URL,
+        updatedAt: Date,
+        role: PullRequestRole,
+        ciState: CIState,
+        isApproved: Bool
+    ) {
+        self.number = number
+        self.title = title
+        self.repository = repository
+        self.url = url
+        self.updatedAt = updatedAt
+        self.role = role
+        self.ciState = ciState
+        self.isApproved = isApproved
+    }
+
     public var id: String {
         switch role {
         case .authored:
@@ -75,4 +95,11 @@ public struct GitHubAlert: Sendable, Equatable {
     public let repository: String
     public let pullRequestTitle: String
     public let url: URL
+
+    public init(kind: Kind, repository: String, pullRequestTitle: String, url: URL) {
+        self.kind = kind
+        self.repository = repository
+        self.pullRequestTitle = pullRequestTitle
+        self.url = url
+    }
 }

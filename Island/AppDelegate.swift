@@ -77,6 +77,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var screenObserver: NSObjectProtocol?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        if let directory = ReadmeScreenshots.outputDirectory(from: CommandLine.arguments) {
+            Task {
+                await ReadmeScreenshots.render(to: directory)
+                NSApplication.shared.terminate(nil)
+            }
+            return
+        }
         launchAtLogin.enableOnFirstLaunch()
         player.start()
         audioOutput.start()

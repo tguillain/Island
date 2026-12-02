@@ -22,6 +22,13 @@ public struct Track: Sendable, Equatable {
     public let artist: String
     public let album: String
     public let duration: TimeInterval?
+
+    public init(title: String, artist: String, album: String, duration: TimeInterval?) {
+        self.title = title
+        self.artist = artist
+        self.album = album
+        self.duration = duration
+    }
 }
 
 struct PlayerInfo: Sendable, Equatable {

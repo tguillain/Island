@@ -30,6 +30,15 @@ public final class ShelfStore {
         )
     }
 
+    public convenience init(defaults: UserDefaults, archiveDirectory: URL, now: @escaping () -> Date = Date.init) {
+        self.init(
+            defaults: defaults,
+            archiveDirectory: archiveDirectory,
+            fileExists: { FileManager.default.fileExists(atPath: $0.path) },
+            now: now
+        )
+    }
+
     init(
         defaults: UserDefaults,
         archiveDirectory: URL,

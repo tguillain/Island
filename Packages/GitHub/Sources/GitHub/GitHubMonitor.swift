@@ -40,6 +40,12 @@ public final class GitHubMonitor {
         self.performer = PullRequestActionPerformer(runner: runner)
     }
 
+    public static func preview(pullRequests: [PullRequestSummary]) -> GitHubMonitor {
+        let monitor = GitHubMonitor()
+        monitor.apply(pullRequests)
+        return monitor
+    }
+
     public func perform(_ action: PullRequestAction, on pullRequest: PullRequestSummary) {
         guard actionStates[pullRequest.id] != .running else {
             return

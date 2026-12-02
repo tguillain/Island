@@ -20,8 +20,29 @@ public final class AppleMusicPlayer {
     @ObservationIgnored private let catalogLoader = CatalogArtworkLoader()
     @ObservationIgnored private var catalogArtworkCache: [String: NSImage] = [:]
     @ObservationIgnored private var artworkTask: Task<Void, Never>?
+    @ObservationIgnored private var isPreview = false
 
     public init() {}
+
+    public static func preview(
+        track: Track,
+        artwork: NSImage?,
+        position: TimeInterval,
+        isFavorite: Bool,
+        isShuffled: Bool,
+        repeatMode: RepeatMode
+    ) -> AppleMusicPlayer {
+        let player = AppleMusicPlayer()
+        player.isPreview = true
+        player.state = .playing
+        player.track = track
+        player.display(artwork)
+        player.isFavorite = isFavorite
+        player.isShuffled = isShuffled
+        player.repeatMode = repeatMode
+        player.anchor(at: position)
+        return player
+    }
 
     public var isPlaying: Bool {
         state == .playing
@@ -102,6 +123,9 @@ public final class AppleMusicPlayer {
     }
 
     public func refreshAirPlayDevices() {
+        guard !isPreview else {
+            return
+        }
         airPlayDevices = scripting.airPlayDevices()
     }
 
@@ -120,7 +144,7 @@ public final class AppleMusicPlayer {
     }
 
     public func refreshDetails() {
-        guard hasActivity, let details = scripting.details() else {
+        guard !isPreview, hasActivity, let details = scripting.details() else {
             return
         }
         apply(details)
