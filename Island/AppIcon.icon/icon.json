@@ -1,0 +1,62 @@
+{
+  "fill": {
+    "linear-gradient": [
+      "srgb:0.30196,0.43529,1.00000,1.00000",
+      "srgb:0.61961,0.30588,0.92157,1.00000"
+    ]
+  },
+  "groups": [
+    {
+      "layers": [
+        {
+          "image-name": "bars.svg",
+          "name": "bars",
+          "glass": true
+        },
+        {
+          "image-name": "progress.svg",
+          "name": "progress",
+          "glass": true
+        },
+        {
+          "image-name": "artwork.svg",
+          "name": "artwork",
+          "glass": true
+        },
+        {
+          "image-name": "text.svg",
+          "name": "text",
+          "glass": false
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      }
+    },
+    {
+      "layers": [
+        {
+          "image-name": "island.svg",
+          "name": "island",
+          "glass": true
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.6
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": "shared"
+  }
+}
