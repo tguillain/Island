@@ -51,7 +51,7 @@ struct SelfUpdaterTests {
         await updater.check()
         await updater.check()
 
-        let update = AvailableUpdate(remoteCommit: "def456", commitCount: 3, latestSubject: "Add battery")
+        let update = AvailableUpdate(identifier: "def456", commitCount: 3, latestSubject: "Add battery")
         #expect(updater.status == .available(update))
         #expect(update.summary == "3 new commits · Add battery")
         #expect(announced == [update])

@@ -1,7 +1,13 @@
 public struct AvailableUpdate: Sendable, Equatable {
-    public let remoteCommit: String
+    public let identifier: String
     public let commitCount: Int?
     public let latestSubject: String
+
+    public init(identifier: String, commitCount: Int?, latestSubject: String) {
+        self.identifier = identifier
+        self.commitCount = commitCount
+        self.latestSubject = latestSubject
+    }
 
     public var summary: String {
         guard let commitCount else {

@@ -48,7 +48,7 @@ struct GeneralSettingsTab: View {
                 } header: {
                     Text("Updates")
                 } footer: {
-                    Text("Island compares the commit it was installed from with main on GitHub. Updating pulls main and runs scripts/install.sh.")
+                    Text(UpdateSource.explanation)
                         .foregroundStyle(.secondary)
                 }
             }

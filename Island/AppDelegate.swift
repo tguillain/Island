@@ -31,9 +31,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let powerSource = PowerSourceMonitor()
     private let alertHistory = AlertHistory()
     private let keyboardNavigation = KeyboardNavigation()
-    private let updater = SourceRepository.root.map { repository in
-        SelfUpdater(repository: repository) { SourceRepository.installedCommit }
-    }
+    private let updater: SelfUpdater? = UpdateSource.makeUpdater()
     private lazy var levelKeyTap = MediaKeyTap { [weak self] press in
         self?.levelKeyHandler.handle(press) ?? false
     }
@@ -101,6 +99,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self.model?.show(event)
         }
         powerSource.start()
+        updater?.onQuitRequested = {
+            NSApplication.shared.terminate(nil)
+        }
         updater?.onUpdateFound = { [weak self] update in
             self?.model?.present(IslandAlert(update: update))
         }

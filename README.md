@@ -93,7 +93,7 @@ Alerts drop down from the notch and open what they announce: the Claude Code ses
 
 Download `Island-<version>.zip` from the [latest release](https://github.com/tguillain/Island/releases/latest), unzip it and move **Island** to `/Applications`. Island isn't notarized by Apple, so macOS blocks the first launch: open **System Settings › Privacy & Security** and choose **Open Anyway** next to the message about Island. Then connect Claude Code as described below.
 
-A release build doesn't update itself; download the next release to update. To build from source and get one-click updates from `main`, follow the steps below.
+A release build checks GitHub Releases for a newer version every six hours. Click the alert, or **Update Now** in **Settings › General**: Island downloads the new version, checks that it is signed like the running copy, and restarts into it. This needs the [GitHub CLI](https://cli.github.com) signed in with `gh auth login` while the repository is private. To build from source and follow `main` instead, see below.
 
 ## Requirements
 
