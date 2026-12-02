@@ -90,6 +90,10 @@ public final class ClaudeCodeMonitor {
         focus(bundleIdentifier: session.hostBundleIdentifier)
     }
 
+    public func focus(_ alert: ClaudeCodeAlert) {
+        focus(bundleIdentifier: alert.hostBundleIdentifier)
+    }
+
     private func focus(bundleIdentifier: String?) {
         guard let bundleIdentifier else {
             return

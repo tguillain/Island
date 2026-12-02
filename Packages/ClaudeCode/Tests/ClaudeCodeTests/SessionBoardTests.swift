@@ -41,7 +41,12 @@ struct SessionBoardTests {
 
         let alert = board.apply(Self.event("Notification", message: "Claude needs your permission to use Bash"), at: Self.start)
 
-        #expect(alert == ClaudeCodeAlert(kind: .needsInput, projectName: "dailybiz-api", message: "Claude needs your permission to use Bash"))
+        #expect(alert == ClaudeCodeAlert(
+            kind: .needsInput,
+            projectName: "dailybiz-api",
+            message: "Claude needs your permission to use Bash",
+            hostBundleIdentifier: nil
+        ))
         #expect(board.sessions.first?.status == .needsInput(message: "Claude needs your permission to use Bash"))
     }
 
@@ -73,6 +78,13 @@ struct SessionBoardTests {
         let alert = board.apply(Self.event("Stop", reply: "**Tests pass.**\n\nDetails follow."), at: Self.start)
 
         #expect(alert?.message == "Tests pass.")
+    }
+
+    @Test func pointsAlertsAtTheSessionHost() {
+        var board = SessionBoard()
+        _ = board.apply(Self.event("UserPromptSubmit"), hostBundleIdentifier: "com.apple.Terminal", at: Self.start)
+
+        #expect(board.apply(Self.event("Stop"), at: Self.start)?.hostBundleIdentifier == "com.apple.Terminal")
     }
 
     @Test func fallsBackWhenTheReplyIsMissing() {

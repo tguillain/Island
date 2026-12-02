@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import GitHub
 
@@ -41,7 +42,12 @@ struct ActivityChangesTests {
 
         let alerts = ActivityChanges.alerts(previous: [existing], current: [existing, new])
 
-        #expect(alerts == [GitHubAlert(kind: .reviewRequested, repository: "repo", pullRequestTitle: "PR 3")])
+        #expect(alerts == [GitHubAlert(
+            kind: .reviewRequested,
+            repository: "repo",
+            pullRequestTitle: "PR 3",
+            url: URL(string: "https://github.com/acme/repo/pull/3")!
+        )])
     }
 
     @Test func ranksFailuresThenReviewsThenRunningChecks() {

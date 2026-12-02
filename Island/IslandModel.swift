@@ -6,6 +6,7 @@ import FileShelf
 import GitHub
 import NotchPanel
 import PowerSource
+import SelfUpdate
 import Observation
 
 enum IslandPresentation: Equatable {
@@ -43,12 +44,14 @@ final class IslandModel {
     let gitHub: GitHubMonitor
     let shelf: ShelfStore
     let settings: IslandSettings
+    let updater: SelfUpdater?
     let haptics: HapticFeedback
     private(set) var isExpanded = false
     private(set) var isFileDragActive = false
     private(set) var targetedDropAction: ShelfDropAction?
     private var selectedPage: IslandPage = .music
     private(set) var alert: IslandAlert?
+    private var isHoldingAlert = false
     private(set) var level: LevelHUD?
     private(set) var batteryEvent: BatteryEvent?
     private(set) var unseenPages: Set<IslandPage> = []
@@ -64,7 +67,8 @@ final class IslandModel {
         claudeCode: ClaudeCodeMonitor,
         gitHub: GitHubMonitor,
         shelf: ShelfStore,
-        settings: IslandSettings
+        settings: IslandSettings,
+        updater: SelfUpdater?
     ) {
         self.geometry = geometry
         self.player = player
@@ -73,6 +77,7 @@ final class IslandModel {
         self.gitHub = gitHub
         self.shelf = shelf
         self.settings = settings
+        self.updater = updater
         self.haptics = HapticFeedback(settings: settings)
     }
 
@@ -249,6 +254,9 @@ final class IslandModel {
         }
         self.alert = alert
         alertTask?.cancel()
+        guard !isHoldingAlert else {
+            return
+        }
         alertTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(self?.settings.alertSeconds ?? 4))
             guard !Task.isCancelled, self?.alert?.id == alert.id else {
@@ -282,16 +290,40 @@ final class IslandModel {
         }
     }
 
+    func openAlert() {
+        guard let alert else {
+            return
+        }
+        self.alert = nil
+        isHoldingAlert = false
+        if let alertPage = alert.page {
+            unseenPages.remove(alertPage)
+        }
+        switch alert.target {
+        case .claudeCode(let claudeCodeAlert):
+            claudeCode.focus(claudeCodeAlert)
+        case .pullRequest(let url):
+            NSWorkspace.shared.open(url)
+        case .update:
+            if let updater {
+                Task { await updater.install(logFile: SourceRepository.updateLog) }
+            }
+        }
+    }
+
     private func setExpanded(_ expanded: Bool) {
         guard expanded else {
             isExpanded = false
+            if isHoldingAlert {
+                isHoldingAlert = false
+                alert = nil
+            }
             return
         }
-        if let alert {
-            if let alertPage = alert.page {
-                selectedPage = alertPage
-            }
-            self.alert = nil
+        if alert != nil, !isExpanded {
+            isHoldingAlert = true
+            alertTask?.cancel()
+            return
         }
         if !isExpanded {
             haptics.islandOpened()

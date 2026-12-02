@@ -26,7 +26,7 @@ struct IslandView: View {
                 ExpandedIslandView(model: model)
                     .transition(.opacity)
             case .alert(let alert):
-                AlertIslandView(alert: alert, notchHeight: model.geometry.notchSize.height)
+                AlertIslandView(alert: alert, notchHeight: model.geometry.notchSize.height, onOpen: model.openAlert)
                     .transition(.opacity)
             case .fileDrop:
                 VStack(spacing: 0) {

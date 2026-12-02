@@ -3,6 +3,7 @@ import SwiftUI
 struct AlertIslandView: View {
     let alert: IslandAlert
     let notchHeight: CGFloat
+    let onOpen: () -> Void
 
     var body: some View {
         VStack(spacing: 0) {
@@ -24,9 +25,16 @@ struct AlertIslandView: View {
                         .lineLimit(alert.messageLineCount)
                 }
                 Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.35))
             }
             .padding(.horizontal, 18)
             .padding(.vertical, 10)
         }
+        .contentShape(Rectangle())
+        .onTapGesture(perform: onOpen)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction(named: "Open", onOpen)
     }
 }

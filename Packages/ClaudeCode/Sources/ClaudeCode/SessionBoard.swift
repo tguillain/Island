@@ -75,12 +75,18 @@ struct SessionBoard: Sendable, Equatable {
         }
         return switch session.status {
         case .needsInput(let message):
-            ClaudeCodeAlert(kind: .needsInput, projectName: session.projectName, message: message)
+            ClaudeCodeAlert(
+                kind: .needsInput,
+                projectName: session.projectName,
+                message: message,
+                hostBundleIdentifier: session.hostBundleIdentifier
+            )
         case .finished where previousStatus.isActive:
             ClaudeCodeAlert(
                 kind: .finished,
                 projectName: session.projectName,
-                message: ReplySummary.make(from: event.lastAssistantMessage) ?? finishedMessage
+                message: ReplySummary.make(from: event.lastAssistantMessage) ?? finishedMessage,
+                hostBundleIdentifier: session.hostBundleIdentifier
             )
         case .idle, .working, .finished:
             nil

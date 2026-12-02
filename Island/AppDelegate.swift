@@ -214,7 +214,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             claudeCode: claudeCode,
             gitHub: gitHub,
             shelf: shelf,
-            settings: settings
+            settings: settings,
+            updater: updater
         )
         let updater = updater
         let panel = NotchPanelWindow(frame: model.canvasFrame) {

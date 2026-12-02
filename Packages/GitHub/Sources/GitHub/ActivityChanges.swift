@@ -21,6 +21,11 @@ enum ActivityChanges {
         default:
             kind = nil
         }
-        return kind.map { GitHubAlert(kind: $0, repository: pullRequest.repository, pullRequestTitle: pullRequest.title) }
+        return kind.map { GitHubAlert(
+                kind: $0,
+                repository: pullRequest.repository,
+                pullRequestTitle: pullRequest.title,
+                url: pullRequest.url
+            ) }
     }
 }

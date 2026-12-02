@@ -74,4 +74,5 @@ public struct GitHubAlert: Sendable, Equatable {
     public let kind: Kind
     public let repository: String
     public let pullRequestTitle: String
+    public let url: URL
 }
