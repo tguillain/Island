@@ -74,6 +74,7 @@ struct GeneralSettingsTab: View {
             }
             Section {
                 Toggle("Show alerts", isOn: $settings.showsAlerts)
+                ModuleToggle(settings: settings, page: .alerts, isOn: \.showsAlertHistory)
                 LabeledContent("Alert duration") {
                     HStack {
                         Slider(value: $settings.alertSeconds, in: 2...10, step: 1)

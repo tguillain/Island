@@ -8,6 +8,7 @@ A dynamic island for the MacBook notch. It sits under the notch, expands on hove
 - **Volume and brightness**: the volume, mute and brightness keys show their level in the island instead of the macOS overlay. Hold Option and Shift for finer steps.
 - **Battery**: the charge level slides out of the notch when you plug in, and a warning shows at 20 % and 10 %.
 - **Shelf**: start dragging files anywhere and drop them on Keep, AirDrop or Zip. Files dropped together stay together as a stack, and stacks clear themselves after a delay you choose.
+- **Alerts**: the last 20 alerts, newest first. Click one to act on it, like the alert itself.
 
 ## Requirements
 
@@ -24,7 +25,7 @@ xcodebuild -project Island.xcodeproj -scheme Island -configuration Debug -derive
 open build/Build/Products/Debug/Island.app
 ```
 
-Island has no Dock icon. Right-click the island to open **Settings…** or to quit. Settings cover launch at login, hover and alert timing, which modules show, artwork lookup, Claude Code hook status and GitHub refresh.
+Island has no Dock icon. Right-click the island to open **Settings…** or to quit. Alerts open what they announce when clicked: the Claude Code session's app, the pull request, or the update. Settings cover launch at login, hover and alert timing, which modules show, artwork lookup, Claude Code hook status and GitHub refresh.
 
 To install or update Island in `/Applications`, run the install script. It builds the Release configuration, quits the running copy, replaces it and starts the new one. Launch at login is turned on the first time Island runs, and keeps working across updates installed this way.
 

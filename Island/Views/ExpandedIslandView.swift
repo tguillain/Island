@@ -78,6 +78,8 @@ struct ExpandedIslandView: View {
             GitHubExpandedView(monitor: model.gitHub)
         case .shelf:
             ShelfExpandedView(store: model.shelf)
+        case .alerts:
+            AlertHistoryView(alerts: model.alertHistory, onOpen: model.open, onClear: model.clearAlertHistory)
         }
     }
 }

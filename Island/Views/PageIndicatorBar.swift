@@ -2,6 +2,7 @@ import SwiftUI
 
 struct PageIndicatorBar: View {
     private static let badgeColor = Color(red: 0.94, green: 0.62, blue: 0.15)
+    private static let roomyPageCount = 4
 
     let pages: [IslandPage]
     let selection: IslandPage
@@ -9,7 +10,7 @@ struct PageIndicatorBar: View {
     let onSelect: (IslandPage) -> Void
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: pages.count > Self.roomyPageCount ? 3 : 10) {
             ForEach(pages) { page in
                 let isSelected = page == selection
                 Button {

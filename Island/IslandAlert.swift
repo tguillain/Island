@@ -13,6 +13,7 @@ struct IslandAlert: Identifiable, Equatable {
     private static let singleLineMessageLength = 52
 
     let id = UUID()
+    let date = Date()
     let page: IslandPage?
     let title: String
     let message: String

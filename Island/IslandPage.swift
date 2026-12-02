@@ -5,6 +5,7 @@ enum IslandPage: Int, CaseIterable, Identifiable {
     case claudeCode
     case github
     case shelf
+    case alerts
 
     var id: Int {
         rawValue
@@ -20,6 +21,8 @@ enum IslandPage: Int, CaseIterable, Identifiable {
             "GitHub"
         case .shelf:
             "Shelf"
+        case .alerts:
+            "Alerts"
         }
     }
 
@@ -33,6 +36,8 @@ enum IslandPage: Int, CaseIterable, Identifiable {
             "arrow.triangle.pull"
         case .shelf:
             "tray"
+        case .alerts:
+            "bell"
         }
     }
 

@@ -27,6 +27,7 @@ final class IslandSettings {
         static let showsLevels = "showsLevels"
         static let showsBattery = "showsBattery"
         static let checksForUpdates = "checksForUpdates"
+        static let showsAlertHistory = "showsAlertHistory"
     }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -99,6 +100,10 @@ final class IslandSettings {
         didSet { defaults.set(checksForUpdates, forKey: Key.checksForUpdates) }
     }
 
+    var showsAlertHistory: Bool {
+        didSet { defaults.set(showsAlertHistory, forKey: Key.showsAlertHistory) }
+    }
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         defaults.register(defaults: [
@@ -119,6 +124,7 @@ final class IslandSettings {
             Key.showsLevels: true,
             Key.showsBattery: true,
             Key.checksForUpdates: true,
+            Key.showsAlertHistory: true,
         ])
         showsAppleMusic = defaults.bool(forKey: Key.showsAppleMusic)
         showsClaudeCode = defaults.bool(forKey: Key.showsClaudeCode)
@@ -137,6 +143,7 @@ final class IslandSettings {
         showsLevels = defaults.bool(forKey: Key.showsLevels)
         showsBattery = defaults.bool(forKey: Key.showsBattery)
         checksForUpdates = defaults.bool(forKey: Key.checksForUpdates)
+        showsAlertHistory = defaults.bool(forKey: Key.showsAlertHistory)
     }
 
     var enabledPages: [IslandPage] {
@@ -153,6 +160,8 @@ final class IslandSettings {
             showsGitHub
         case .shelf:
             showsShelf
+        case .alerts:
+            showsAlertHistory
         }
     }
 

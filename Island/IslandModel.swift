@@ -33,6 +33,7 @@ final class IslandModel {
     static let fileDropContentHeight: CGFloat = 112
     static let levelEarWidth: CGFloat = 84
     static let collapseDelay: Duration = .milliseconds(250)
+    static let alertHistoryLimit = 20
     static let levelDisplayDuration: Duration = .milliseconds(1500)
     static let batteryEarWidth: CGFloat = 104
     static let batteryDisplayDuration: Duration = .seconds(3)
@@ -51,6 +52,7 @@ final class IslandModel {
     private(set) var targetedDropAction: ShelfDropAction?
     private var selectedPage: IslandPage = .music
     private(set) var alert: IslandAlert?
+    private(set) var alertHistory: [IslandAlert] = []
     private var isHoldingAlert = false
     private(set) var level: LevelHUD?
     private(set) var batteryEvent: BatteryEvent?
@@ -246,7 +248,11 @@ final class IslandModel {
     }
 
     func present(_ alert: IslandAlert) {
-        guard settings.showsAlerts, alert.page.map(settings.isEnabled) ?? true else {
+        guard alert.page.map(settings.isEnabled) ?? true else {
+            return
+        }
+        record(alert)
+        guard settings.showsAlerts else {
             return
         }
         if let alertPage = alert.page, !(isExpanded && page == alertPage) {
@@ -296,6 +302,10 @@ final class IslandModel {
         }
         self.alert = nil
         isHoldingAlert = false
+        open(alert)
+    }
+
+    func open(_ alert: IslandAlert) {
         if let alertPage = alert.page {
             unseenPages.remove(alertPage)
         }
@@ -308,6 +318,19 @@ final class IslandModel {
             if let updater {
                 Task { await updater.install(logFile: SourceRepository.updateLog) }
             }
+        }
+    }
+
+    func clearAlertHistory() {
+        alertHistory.removeAll()
+        unseenPages.remove(.alerts)
+    }
+
+    private func record(_ alert: IslandAlert) {
+        alertHistory.insert(alert, at: 0)
+        alertHistory = Array(alertHistory.prefix(Self.alertHistoryLimit))
+        if settings.showsAlertHistory, !(isExpanded && page == .alerts) {
+            unseenPages.insert(.alerts)
         }
     }
 
