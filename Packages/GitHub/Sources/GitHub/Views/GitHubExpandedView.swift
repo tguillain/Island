@@ -30,7 +30,9 @@ public struct GitHubExpandedView: View {
                 if index > 0 {
                     GitHubPalette.divider.frame(height: 0.5)
                 }
-                PullRequestRow(pullRequest: pullRequest)
+                PullRequestRow(pullRequest: pullRequest, actionState: monitor.actionStates[pullRequest.id]) { action in
+                    monitor.perform(action, on: pullRequest)
+                }
             }
             Spacer(minLength: 0)
         }

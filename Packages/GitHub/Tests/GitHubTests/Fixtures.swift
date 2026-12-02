@@ -20,6 +20,7 @@ enum Fixtures {
         _ number: Int,
         role: PullRequestRole = .authored,
         ci: CIState = .none,
+        approved: Bool = false,
         updatedAt: TimeInterval = 0
     ) -> PullRequestSummary {
         PullRequestSummary(
@@ -30,7 +31,7 @@ enum Fixtures {
             updatedAt: Date(timeIntervalSinceReferenceDate: updatedAt),
             role: role,
             ciState: ci,
-            isApproved: false
+            isApproved: approved
         )
     }
 }

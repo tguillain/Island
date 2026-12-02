@@ -18,21 +18,48 @@ public enum GitHubHeadline: Sendable, Equatable {
 public final class GitHubMonitor {
     static let defaultRefreshInterval: Duration = .seconds(60)
     static let activeInterval: Duration = .seconds(20)
+    static let actionResultDuration: Duration = .seconds(4)
 
     public private(set) var pullRequests: [PullRequestSummary] = []
     public private(set) var availability: GitHubAvailability = .loading
+    public private(set) var actionStates: [String: PullRequestActionState] = [:]
     @ObservationIgnored public var refreshInterval: Duration = GitHubMonitor.defaultRefreshInterval
     @ObservationIgnored public var onAlert: (@MainActor (GitHubAlert) -> Void)?
     @ObservationIgnored private let source: any ActivitySource
+    @ObservationIgnored private let performer: PullRequestActionPerformer
     @ObservationIgnored private var pollTask: Task<Void, Never>?
     @ObservationIgnored private var hasBaseline = false
 
     public convenience init() {
-        self.init(source: GitHubCLIClient())
+        let client = GitHubCLIClient()
+        self.init(source: client, runner: client)
     }
 
-    init(source: any ActivitySource) {
+    init(source: any ActivitySource, runner: any CommandLineRunner = GitHubCLIClient()) {
         self.source = source
+        self.performer = PullRequestActionPerformer(runner: runner)
+    }
+
+    public func perform(_ action: PullRequestAction, on pullRequest: PullRequestSummary) {
+        guard actionStates[pullRequest.id] != .running else {
+            return
+        }
+        actionStates[pullRequest.id] = .running
+        Task { [weak self, performer] in
+            let state: PullRequestActionState
+            do {
+                try await performer.perform(action, on: pullRequest)
+                state = .succeeded
+            } catch {
+                state = .failed(Self.actionMessage(for: error))
+            }
+            self?.actionStates[pullRequest.id] = state
+            await self?.refresh()
+            try? await Task.sleep(for: Self.actionResultDuration)
+            if self?.actionStates[pullRequest.id] == state {
+                self?.actionStates[pullRequest.id] = nil
+            }
+        }
     }
 
     public var headline: GitHubHeadline? {
@@ -91,6 +118,13 @@ public final class GitHubMonitor {
         for alert in alerts {
             onAlert?(alert)
         }
+    }
+
+    private static func actionMessage(for error: Error) -> String {
+        if case GitHubCLIError.commandFailed(let output) = error, !output.isEmpty {
+            return output
+        }
+        return message(for: error)
     }
 
     private static func message(for error: Error) -> String {

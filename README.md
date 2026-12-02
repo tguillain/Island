@@ -4,7 +4,7 @@ A dynamic island for the MacBook notch. It sits under the notch, expands on hove
 
 - **Apple Music**: current track and artwork, a progress bar you can drag to seek, Favorites, shuffle and repeat, and a sound output menu with the Mac's outputs and Music's AirPlay devices. Visualizer and controls take the artwork's color.
 - **Claude Code**: status of each session, with an alert when Claude needs your input or finishes.
-- **GitHub**: your open pull requests with CI status, and the reviews requested from you.
+- **GitHub**: your open pull requests with CI status, and the reviews requested from you. Each row offers the next step: approve a review request, re-run failed checks, or merge an approved pull request after a confirming second click.
 - **Volume and brightness**: the volume, mute and brightness keys show their level in the island instead of the macOS overlay. Hold Option and Shift for finer steps.
 - **Battery**: the charge level slides out of the notch when you plug in, and a warning shows at 20 % and 10 %.
 - **Shelf**: start dragging files anywhere and drop them on Keep, AirDrop or Zip. Files dropped together stay together as a stack, and stacks clear themselves after a delay you choose.

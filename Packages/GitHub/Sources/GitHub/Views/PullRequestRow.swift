@@ -3,33 +3,42 @@ import SwiftUI
 
 struct PullRequestRow: View {
     let pullRequest: PullRequestSummary
+    let actionState: PullRequestActionState?
+    let onAction: (PullRequestAction) -> Void
 
     var body: some View {
-        Button {
-            NSWorkspace.shared.open(pullRequest.url)
-        } label: {
-            HStack(spacing: 10) {
-                Image(systemName: symbolName)
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(GitHubPalette.color(for: pullRequest))
-                    .frame(width: 16)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(pullRequest.title)
-                        .font(.system(size: 13, weight: .medium))
-                        .foregroundStyle(.white)
-                    Text(PullRequestStatusText.subtitle(for: pullRequest))
-                        .font(.system(size: 12))
-                        .foregroundStyle(GitHubPalette.secondaryText)
+        HStack(spacing: 8) {
+            Button {
+                NSWorkspace.shared.open(pullRequest.url)
+            } label: {
+                HStack(spacing: 10) {
+                    Image(systemName: symbolName)
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(GitHubPalette.color(for: pullRequest))
+                        .frame(width: 16)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(pullRequest.title)
+                            .font(.system(size: 13, weight: .medium))
+                            .foregroundStyle(.white)
+                        Text(PullRequestStatusText.subtitle(for: pullRequest))
+                            .font(.system(size: 12))
+                            .foregroundStyle(GitHubPalette.secondaryText)
+                    }
+                    .lineLimit(1)
+                    Spacer(minLength: 0)
                 }
-                .lineLimit(1)
-                Spacer(minLength: 8)
-                statusDot
+                .padding(.vertical, 5)
+                .contentShape(Rectangle())
             }
-            .padding(.vertical, 5)
-            .contentShape(Rectangle())
+            .buttonStyle(.plain)
+            .help("Open #\(pullRequest.number) on GitHub")
+            if let action = pullRequest.availableAction {
+                PullRequestActionButton(action: action, state: actionState) {
+                    onAction(action)
+                }
+            }
+            statusDot
         }
-        .buttonStyle(.plain)
-        .help("Open #\(pullRequest.number) on GitHub")
     }
 
     private var symbolName: String {
