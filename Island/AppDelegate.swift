@@ -1,4 +1,5 @@
 import AppKit
+import AccessoryBattery
 import AppleMusic
 import AudioOutput
 import ClaudeCode
@@ -31,6 +32,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let powerSource = PowerSourceMonitor()
     private let alertHistory = AlertHistory()
     private let keyboardNavigation = KeyboardNavigation()
+    private let accessoryBatteries = AccessoryBatteryReader()
     private let updater: SelfUpdater? = UpdateSource.makeUpdater()
     private lazy var levelKeyTap = MediaKeyTap { [weak self] press in
         self?.levelKeyHandler.handle(press) ?? false
@@ -86,6 +88,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         launchAtLogin.enableOnFirstLaunch()
         player.start()
         audioOutput.start()
+        audioOutput.onDeviceConnected = { [weak self] device in
+            self?.announce(device)
+        }
         audioOutput.onVolumeChange = { [weak self] volume in
             guard let self, self.settings.showsLevels else {
                 return
@@ -169,6 +174,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         appliedScreenSelection = selection
         if !isInitialSelection {
             installIsland()
+        }
+    }
+
+    private func announce(_ device: AudioOutputDevice) {
+        guard settings.showsAccessories, device.transport == .bluetooth else {
+            return
+        }
+        Task { [weak self, accessoryBatteries] in
+            var battery: AccessoryBattery?
+            for attempt in 0..<4 {
+                if attempt > 0 {
+                    try? await Task.sleep(for: .seconds(1.5))
+                }
+                battery = await accessoryBatteries.battery(named: device.name)
+                if battery != nil {
+                    break
+                }
+            }
+            self?.model?.show(AccessoryNotice(device: device, battery: battery))
         }
     }
 

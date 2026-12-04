@@ -65,10 +65,11 @@ struct GeneralSettingsTab: View {
             }
             Section {
                 Toggle("Show charging and low battery", isOn: $settings.showsBattery)
+                Toggle("Show headphones when they connect", isOn: $settings.showsAccessories)
             } header: {
-                Text("Battery")
+                Text("Battery and headphones")
             } footer: {
-                Text("The island shows the charge level when you plug in, and warns you at 20 % and 10 %.")
+                Text("The island shows the charge level when you plug in, warns you at 20 % and 10 %, and shows the battery of AirPods and other Bluetooth headphones when they connect.")
                     .foregroundStyle(.secondary)
             }
             Section {

@@ -29,6 +29,7 @@ struct ExpandedIslandView: View {
                 .frame(width: model.earWidth)
                 .animation(.easeInOut(duration: 0.18), value: model.level)
                 .animation(.easeInOut(duration: 0.18), value: model.batteryEvent)
+                .animation(.easeInOut(duration: 0.18), value: model.accessoryNotice)
         }
         .frame(height: model.geometry.notchSize.height)
     }
@@ -45,6 +46,17 @@ struct ExpandedIslandView: View {
                 LevelBar(level: level.displayedLevel)
                     .frame(width: 48, height: 4)
             }
+            .transition(.opacity)
+        } else if let notice = model.accessoryNotice {
+            HStack(spacing: 4) {
+                Image(systemName: notice.symbolName)
+                if let level = notice.battery?.headphones {
+                    Text("\(level) %")
+                        .monospacedDigit()
+                }
+            }
+            .font(.system(size: 11, weight: .medium))
+            .foregroundStyle(.white)
             .transition(.opacity)
         } else if let event = model.batteryEvent {
             HStack(spacing: 4) {

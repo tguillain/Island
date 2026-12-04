@@ -31,6 +31,7 @@ final class IslandSettings {
         static let keyboardShortcut = "keyboardShortcut"
         static let pageOrder = "pageOrder"
         static let defaultPage = "defaultPage"
+        static let showsAccessories = "showsAccessories"
     }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -119,6 +120,10 @@ final class IslandSettings {
         didSet { defaults.set(defaultPage?.rawValue ?? -1, forKey: Key.defaultPage) }
     }
 
+    var showsAccessories: Bool {
+        didSet { defaults.set(showsAccessories, forKey: Key.showsAccessories) }
+    }
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         defaults.register(defaults: [
@@ -142,6 +147,7 @@ final class IslandSettings {
             Key.showsAlertHistory: true,
             Key.keyboardShortcut: KeyboardShortcut.controlOptionI.rawValue,
             Key.defaultPage: -1,
+            Key.showsAccessories: true,
         ])
         showsAppleMusic = defaults.bool(forKey: Key.showsAppleMusic)
         showsClaudeCode = defaults.bool(forKey: Key.showsClaudeCode)
@@ -162,6 +168,7 @@ final class IslandSettings {
         checksForUpdates = defaults.bool(forKey: Key.checksForUpdates)
         showsAlertHistory = defaults.bool(forKey: Key.showsAlertHistory)
         pageOrder = IslandPage.ordered(from: defaults.array(forKey: Key.pageOrder) as? [Int] ?? [])
+        showsAccessories = defaults.bool(forKey: Key.showsAccessories)
         defaultPage = IslandPage(rawValue: defaults.integer(forKey: Key.defaultPage))
         keyboardShortcut = KeyboardShortcut(rawValue: defaults.string(forKey: Key.keyboardShortcut) ?? "") ?? .controlOptionI
     }

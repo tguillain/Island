@@ -50,9 +50,9 @@ Your open pull requests and the reviews you owe, with CI status. Each row offers
 
 Artwork, a progress bar you can drag to seek, Favorites, shuffle and repeat, and a sound output menu with the Mac's outputs and AirPlay devices. The visualizer and the controls take the colors of the artwork.
 
-### Volume, brightness and battery, without the overlay
+### Volume, brightness, battery and AirPods
 
-The volume, mute and brightness keys show their level beside the notch instead of the big macOS overlay. Hold Option and Shift for finer steps. Plugging in shows the charge, and the island warns you at 20 % and 10 %. If the island is already open, it stays open and shows the level in its corner.
+The volume, mute and brightness keys show their level beside the notch instead of the big macOS overlay. Hold Option and Shift for finer steps. Plugging in shows the charge, and the island warns you at 20 % and 10 %. When your AirPods or other Bluetooth headphones connect, the island shows their battery and their case's. If the island is already open, it stays open and shows the level in its corner.
 
 <table>
   <tr>
@@ -60,6 +60,10 @@ The volume, mute and brightness keys show their level beside the notch instead o
     <td><img src=".github/readme/charging.png" alt="Charging at 47 % beside the notch"></td>
   </tr>
 </table>
+
+<p align="center">
+  <img src=".github/readme/airpods.png" width="640" alt="AirPods Pro connected, with the earbuds at 78 % and the case at 64 %">
+</p>
 
 ### A shelf for your files
 

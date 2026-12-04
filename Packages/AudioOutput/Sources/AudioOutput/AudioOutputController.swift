@@ -9,6 +9,8 @@ public final class AudioOutputController {
     public private(set) var currentDeviceID: AudioDeviceID?
     public private(set) var volume: VolumeState?
     @ObservationIgnored public var onVolumeChange: ((VolumeState) -> Void)?
+    @ObservationIgnored public var onDeviceConnected: ((AudioOutputDevice) -> Void)?
+    @ObservationIgnored private var hasListedDevices = false
     @ObservationIgnored private var listeners: [(AudioObjectPropertyAddress, AudioObjectPropertyListenerBlock)] = []
     @ObservationIgnored private var volumeListeners: [(AudioDeviceID, AudioObjectPropertyAddress, AudioObjectPropertyListenerBlock)] = []
 
@@ -79,7 +81,12 @@ public final class AudioOutputController {
     }
 
     public func refresh() {
+        let previousIDs = Set(devices.map(\.id))
         devices = CoreAudioDevices.outputDevices()
+        if hasListedDevices {
+            devices.filter { !previousIDs.contains($0.id) }.forEach { onDeviceConnected?($0) }
+        }
+        hasListedDevices = true
         let deviceID = CoreAudioDevices.defaultOutputDevice()
         let deviceChanged = deviceID != currentDeviceID
         currentDeviceID = deviceID

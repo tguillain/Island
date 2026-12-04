@@ -1,3 +1,4 @@
+import AccessoryBattery
 import AppKit
 import AppleMusic
 import AudioOutput
@@ -81,6 +82,12 @@ enum ReadmeScreenshots {
             Scene(name: "compact") { _ in },
             Scene(name: "volume") { model in
                 model.show(LevelHUD(volume: VolumeState(level: 0.62, isMuted: false)))
+            },
+            Scene(name: "airpods") { model in
+                model.show(AccessoryNotice(
+                    device: AudioOutputDevice(id: 0, name: "AirPods Pro", transport: .bluetooth),
+                    battery: AccessoryBattery(name: "AirPods Pro", left: 82, right: 78, chargingCase: 64, main: nil)
+                ))
             },
             Scene(name: "charging") { model in
                 model.show(BatteryEvent.pluggedIn(BatteryStatus(level: 0.47, isPluggedIn: true, isCharging: true, isCharged: false)))

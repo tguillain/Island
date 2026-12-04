@@ -52,6 +52,9 @@ struct IslandView: View {
                 BatteryNoticeView(event: event, earWidth: model.earWidth, notchWidth: model.geometry.notchSize.width)
                     .frame(height: model.geometry.notchSize.height)
                     .transition(.opacity)
+            case .accessory(let notice):
+                AccessoryNoticeView(notice: notice, notchHeight: model.geometry.notchSize.height)
+                    .transition(.opacity)
             case .compact:
                 CompactIslandView(model: model)
                     .transition(.opacity)
@@ -78,7 +81,7 @@ struct IslandView: View {
 
     private var shape: UnevenRoundedRectangle {
         let radius = switch model.presentation {
-        case .expanded, .permission, .fileDrop:
+        case .expanded, .permission, .fileDrop, .accessory:
             Self.expandedCornerRadius
         case .alert:
             Self.alertCornerRadius
