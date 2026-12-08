@@ -61,6 +61,11 @@ public final class ClaudeCodeMonitor {
         reply: @escaping @MainActor (Data?) -> Void
     ) {
         let host = SessionHost.bundleIdentifier(from: hostHeader)
+        if SessionHost.answersPermissions(host) {
+            ingest(payload, hostHeader: hostHeader, at: date)
+            reply(nil)
+            return
+        }
         guard
             answersPermissions,
             let prompt = PermissionPrompt(payload: payload, hostBundleIdentifier: host),
@@ -79,7 +84,7 @@ public final class ClaudeCodeMonitor {
 
     public func answerInApp(_ prompt: PermissionPrompt) {
         permissionQueue.resolve(prompt.id, with: nil)
-        focus(bundleIdentifier: prompt.hostBundleIdentifier)
+        focus(bundleIdentifier: prompt.hostBundleIdentifier, sessionID: prompt.sessionID)
     }
 
     public func canFocus(_ session: ClaudeCodeSession) -> Bool {
@@ -87,11 +92,15 @@ public final class ClaudeCodeMonitor {
     }
 
     public func focus(_ session: ClaudeCodeSession) {
-        focus(bundleIdentifier: session.hostBundleIdentifier)
+        focus(bundleIdentifier: session.hostBundleIdentifier, sessionID: session.id)
     }
 
-    public func focus(bundleIdentifier: String?) {
+    public func focus(bundleIdentifier: String?, sessionID: String? = nil) {
         guard let bundleIdentifier else {
+            return
+        }
+        if let sessionURL = SessionHost.sessionURL(bundleIdentifier: bundleIdentifier, sessionID: sessionID) {
+            NSWorkspace.shared.open(sessionURL)
             return
         }
         if let running = NSRunningApplication.runningApplications(withBundleIdentifier: bundleIdentifier).first {

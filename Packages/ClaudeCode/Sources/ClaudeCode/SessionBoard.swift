@@ -70,7 +70,7 @@ struct SessionBoard: Sendable, Equatable {
         event: HookEvent,
         kind: HookEventKind
     ) -> ClaudeCodeAlert? {
-        guard kind != .permissionRequest else {
+        guard kind != .permissionRequest || SessionHost.answersPermissions(session.hostBundleIdentifier) else {
             return nil
         }
         return switch session.status {
@@ -79,14 +79,16 @@ struct SessionBoard: Sendable, Equatable {
                 kind: .needsInput,
                 projectName: session.projectName,
                 message: message,
-                hostBundleIdentifier: session.hostBundleIdentifier
+                hostBundleIdentifier: session.hostBundleIdentifier,
+                sessionID: session.id
             )
         case .finished where previousStatus.isActive:
             ClaudeCodeAlert(
                 kind: .finished,
                 projectName: session.projectName,
                 message: ReplySummary.make(from: event.lastAssistantMessage) ?? finishedMessage,
-                hostBundleIdentifier: session.hostBundleIdentifier
+                hostBundleIdentifier: session.hostBundleIdentifier,
+                sessionID: session.id
             )
         case .idle, .working, .finished:
             nil

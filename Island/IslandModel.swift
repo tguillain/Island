@@ -362,8 +362,8 @@ final class IslandModel {
             unseenPages.remove(alertPage)
         }
         switch alert.target {
-        case .focusApp(let bundleIdentifier):
-            claudeCode.focus(bundleIdentifier: bundleIdentifier)
+        case .focusApp(let bundleIdentifier, let sessionID):
+            claudeCode.focus(bundleIdentifier: bundleIdentifier, sessionID: sessionID)
         case .pullRequest(let url):
             NSWorkspace.shared.open(url)
         case .update:

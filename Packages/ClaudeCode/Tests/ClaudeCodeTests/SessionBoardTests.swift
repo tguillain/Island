@@ -45,7 +45,8 @@ struct SessionBoardTests {
             kind: .needsInput,
             projectName: "dailybiz-api",
             message: "Claude needs your permission to use Bash",
-            hostBundleIdentifier: nil
+            hostBundleIdentifier: nil,
+            sessionID: "s1"
         ))
         #expect(board.sessions.first?.status == .needsInput(message: "Claude needs your permission to use Bash"))
     }

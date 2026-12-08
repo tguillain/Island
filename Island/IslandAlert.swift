@@ -5,7 +5,7 @@ import SwiftUI
 
 struct IslandAlert: Identifiable, Equatable, Codable {
     enum Target: Equatable, Codable {
-        case focusApp(bundleIdentifier: String?)
+        case focusApp(bundleIdentifier: String?, sessionID: String? = nil)
         case pullRequest(URL)
         case update
     }
@@ -36,7 +36,7 @@ struct IslandAlert: Identifiable, Equatable, Codable {
             message: alert.message,
             symbolName: alert.symbolName,
             tint: alert.tint,
-            target: .focusApp(bundleIdentifier: alert.hostBundleIdentifier)
+            target: .focusApp(bundleIdentifier: alert.hostBundleIdentifier, sessionID: alert.sessionID)
         )
     }
 

@@ -46,6 +46,23 @@ struct ClaudeCodeMonitorTests {
         #expect(session.map(monitor.canFocus) == true)
     }
 
+    @Test func letsKoboAnswerItsOwnPermissionsButStillAlerts() {
+        let monitor = ClaudeCodeMonitor()
+        var alerts: [ClaudeCodeAlert] = []
+        monitor.onAlert = { alerts.append($0) }
+        var replies: [Data?] = []
+
+        monitor.requestPermission(
+            Self.payload(#"{"hook_event_name":"PermissionRequest","session_id":"k1","cwd":"/tmp/kobo-app","tool_name":"Bash","tool_input":{"command":"ls"}}"#),
+            hostHeader: "com.tguillain.kobo"
+        ) { replies.append($0) }
+
+        #expect(replies.count == 1)
+        #expect(replies.first == .some(nil))
+        #expect(alerts.map(\.kind) == [.needsInput])
+        #expect(alerts.first?.sessionID == "k1")
+    }
+
     @Test func rejectsMalformedPayloads() {
         let monitor = ClaudeCodeMonitor()
 
