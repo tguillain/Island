@@ -10,12 +10,15 @@ public enum ClaudeCodeHeadline: Sendable, Equatable {
 @Observable
 public final class ClaudeCodeMonitor {
     public private(set) var sessions: [ClaudeCodeSession] = []
+    /// The workflows Kōbō runs, newest first.
+    public private(set) var workflows: [KoboWorkflowRun] = []
     public private(set) var pendingPermissions: [PermissionPrompt] = []
     @ObservationIgnored public var onAlert: (@MainActor (ClaudeCodeAlert) -> Void)?
     @ObservationIgnored public var answersPermissions = true
     @ObservationIgnored public var permissionTimeout: Duration = .seconds(60)
     @ObservationIgnored private let permissionQueue = PermissionQueue()
     @ObservationIgnored private var board = SessionBoard()
+    @ObservationIgnored private var workflowBoard = KoboWorkflowBoard()
     @ObservationIgnored private let decoder = JSONDecoder()
 
     public init() {
@@ -25,13 +28,14 @@ public final class ClaudeCodeMonitor {
     }
 
     public var headline: ClaudeCodeHeadline? {
-        if !pendingPermissions.isEmpty {
+        if !pendingPermissions.isEmpty || workflows.contains(where: { $0.status == .needsYou }) {
             return .needsInput
         }
         if sessions.contains(where: { if case .needsInput = $0.status { true } else { false } }) {
             return .needsInput
         }
-        if sessions.contains(where: { if case .working = $0.status { true } else { false } }) {
+        if sessions.contains(where: { if case .working = $0.status { true } else { false } })
+            || workflows.contains(where: { $0.status == .running }) {
             return .working
         }
         return nil
@@ -44,14 +48,66 @@ public final class ClaudeCodeMonitor {
         }
         let host = SessionHost.bundleIdentifier(from: hostHeader)
         let alert = board.apply(event, hostBundleIdentifier: host, at: date)
-        sessions = board.sessions
+        publishSessions()
         if event.resolvesPendingPermissions {
             permissionQueue.resolveAll(forSession: event.sessionID)
         }
         if let alert {
+            onAlert?(renamed(alert))
+        }
+        return true
+    }
+
+    private func renamed(_ alert: ClaudeCodeAlert) -> ClaudeCodeAlert {
+        guard let name = sessions.first(where: { $0.id == alert.sessionID })?.projectName, name != alert.projectName else {
+            return alert
+        }
+        return ClaudeCodeAlert(
+            kind: alert.kind,
+            projectName: name,
+            message: alert.message,
+            hostBundleIdentifier: alert.hostBundleIdentifier,
+            sessionID: alert.sessionID,
+            link: alert.link,
+            source: alert.source
+        )
+    }
+
+    /// Takes a run update Kōbō posted to `/kobo/workflow`.
+    @discardableResult
+    public func ingestWorkflow(_ payload: Data, at date: Date = Date()) -> Bool {
+        guard let event = try? decoder.decode(KoboWorkflowEvent.self, from: payload) else {
+            return false
+        }
+        let alert = workflowBoard.apply(event, at: date)
+        workflows = workflowBoard.runs
+        publishSessions()
+        if let alert {
             onAlert?(alert)
         }
         return true
+    }
+
+    public func open(_ workflow: KoboWorkflowRun) {
+        if let url = workflow.url {
+            NSWorkspace.shared.open(url)
+        }
+    }
+
+    /// A workflow's session shows under its project and workflow, not under the worktree Kōbō made for it.
+    private func publishSessions() {
+        let names = Dictionary(
+            workflows.compactMap { run in run.sessionID.map { ($0, "\(run.projectName) · \(run.workflowName)") } },
+            uniquingKeysWith: { first, _ in first }
+        )
+        sessions = board.sessions.map { session in
+            guard let name = names[session.id] else {
+                return session
+            }
+            var renamed = session
+            renamed.projectName = name
+            return renamed
+        }
     }
 
     public func requestPermission(

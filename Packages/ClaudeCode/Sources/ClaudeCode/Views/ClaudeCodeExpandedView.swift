@@ -10,13 +10,21 @@ public struct ClaudeCodeExpandedView: View {
     }
 
     public var body: some View {
-        if monitor.sessions.isEmpty {
+        if monitor.sessions.isEmpty && monitor.workflows.isEmpty {
             empty
         } else {
             TimelineView(.periodic(from: .now, by: 30)) { context in
+                let workflows = Array(monitor.workflows.prefix(Self.visibleSessionCount))
+                let sessions = Array(monitor.sessions.prefix(Self.visibleSessionCount - workflows.count))
                 VStack(spacing: 0) {
-                    ForEach(Array(monitor.sessions.prefix(Self.visibleSessionCount).enumerated()), id: \.element.id) { index, session in
+                    ForEach(Array(workflows.enumerated()), id: \.element.id) { index, workflow in
                         if index > 0 {
+                            ClaudeCodePalette.divider.frame(height: 0.5)
+                        }
+                        WorkflowRow(workflow: workflow, now: context.date) { monitor.open(workflow) }
+                    }
+                    ForEach(Array(sessions.enumerated()), id: \.element.id) { index, session in
+                        if index > 0 || !workflows.isEmpty {
                             ClaudeCodePalette.divider.frame(height: 0.5)
                         }
                         SessionRow(session: session, now: context.date, onSelect: monitor.canFocus(session) ? { monitor.focus(session) } : nil)

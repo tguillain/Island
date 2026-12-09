@@ -7,6 +7,7 @@ struct IslandAlert: Identifiable, Equatable, Codable {
     enum Target: Equatable, Codable {
         case focusApp(bundleIdentifier: String?, sessionID: String? = nil)
         case pullRequest(URL)
+        case link(URL)
         case update
     }
 
@@ -32,11 +33,11 @@ struct IslandAlert: Identifiable, Equatable, Codable {
     init(claudeCodeAlert alert: ClaudeCodeAlert) {
         self.init(
             page: .claudeCode,
-            title: "Claude Code · \(alert.projectName)",
+            title: "\(alert.source == .koboWorkflow ? "Kōbō" : "Claude Code") · \(alert.projectName)",
             message: alert.message,
             symbolName: alert.symbolName,
             tint: alert.tint,
-            target: .focusApp(bundleIdentifier: alert.hostBundleIdentifier, sessionID: alert.sessionID)
+            target: alert.link.map(Target.link) ?? .focusApp(bundleIdentifier: alert.hostBundleIdentifier, sessionID: alert.sessionID)
         )
     }
 

@@ -46,6 +46,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         case ("POST", ClaudeCodeHooks.eventsPath):
             claudeCode.ingest(request.body, hostHeader: host)
             responder.respondNoContent()
+        case ("POST", ClaudeCodeHooks.koboWorkflowPath):
+            claudeCode.ingestWorkflow(request.body)
+            responder.respondNoContent()
         case ("POST", ClaudeCodeHooks.permissionPath):
             claudeCode.requestPermission(request.body, hostHeader: host) { response in
                 if let response {

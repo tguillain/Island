@@ -48,6 +48,8 @@ public extension ClaudeCodeAlert {
             "hand.raised.fill"
         case .finished:
             "checkmark"
+        case .failed:
+            "xmark"
         }
     }
 
@@ -57,6 +59,8 @@ public extension ClaudeCodeAlert {
             ClaudeCodePalette.attention
         case .finished:
             ClaudeCodePalette.finished
+        case .failed:
+            ClaudeCodePalette.failed
         }
     }
 }

@@ -4,6 +4,8 @@ public enum ClaudeCodeHooks {
     public static let port: UInt16 = 47823
     public static let eventsPath = "/claude-code/events"
     public static let permissionPath = "/claude-code/permission"
+    /// Where Kōbō reports the workflows it runs.
+    public static let koboWorkflowPath = "/kobo/workflow"
     public static let events = ["SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "Notification", "Stop", "SessionEnd"]
     public static let permissionEvent = HookEventKind.permissionRequest.rawValue
     public static let allEvents = events + [permissionEvent]

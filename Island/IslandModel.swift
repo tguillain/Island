@@ -364,7 +364,7 @@ final class IslandModel {
         switch alert.target {
         case .focusApp(let bundleIdentifier, let sessionID):
             claudeCode.focus(bundleIdentifier: bundleIdentifier, sessionID: sessionID)
-        case .pullRequest(let url):
+        case .pullRequest(let url), .link(let url):
             NSWorkspace.shared.open(url)
         case .update:
             if let updater {
