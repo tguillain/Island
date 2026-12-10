@@ -9,6 +9,7 @@ enum ClaudeCodePalette {
     static let secondaryText = Color.white.opacity(0.6)
     static let tertiaryText = Color.white.opacity(0.45)
     static let divider = Color.white.opacity(0.12)
+    static let statusColumnWidth: CGFloat = 14
 
     static func color(for status: KoboWorkflowRun.Status) -> Color {
         switch status {

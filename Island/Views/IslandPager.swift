@@ -11,6 +11,7 @@ struct IslandPager<Content: View>: View {
                 ForEach(pages) { page in
                     content(page)
                         .frame(width: proxy.size.width, height: proxy.size.height, alignment: .top)
+                        .clipped()
                 }
             }
             .offset(x: -CGFloat(pages.firstIndex(of: page) ?? 0) * proxy.size.width)

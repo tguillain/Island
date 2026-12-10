@@ -14,7 +14,7 @@ struct WorkflowRow: View {
                 Image(systemName: "point.3.connected.trianglepath.dotted")
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(ClaudeCodePalette.color(for: workflow.status))
-                    .frame(width: 8)
+                    .frame(width: ClaudeCodePalette.statusColumnWidth)
                     .phaseAnimator([1.0, 0.35]) { icon, opacity in
                         icon.opacity(workflow.status.isActive ? opacity : 1)
                     } animation: { _ in

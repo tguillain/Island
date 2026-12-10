@@ -65,5 +65,6 @@ struct SessionRow: View {
             } animation: { _ in
                 .easeInOut(duration: 0.6)
             }
+            .frame(width: ClaudeCodePalette.statusColumnWidth)
     }
 }
