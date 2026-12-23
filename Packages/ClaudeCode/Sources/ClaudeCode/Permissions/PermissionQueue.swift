@@ -25,6 +25,9 @@ final class PermissionQueue {
             }
             self?.resolve(prompt.id, with: nil)
         }
+        var prompt = prompt
+        let wait = timeout.components
+        prompt.expiresAt = Date().addingTimeInterval(TimeInterval(wait.seconds) + TimeInterval(wait.attoseconds) / 1e18)
         pending.append(Pending(prompt: prompt, reply: reply, timeoutTask: timeoutTask))
         onChange?(prompts)
     }

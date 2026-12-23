@@ -7,8 +7,11 @@ let package = Package(
     products: [
         .library(name: "AppleMusic", targets: ["AppleMusic"]),
     ],
+    dependencies: [
+        .package(path: "../IslandUI"),
+    ],
     targets: [
-        .target(name: "AppleMusic"),
+        .target(name: "AppleMusic", dependencies: ["IslandUI"]),
         .testTarget(name: "AppleMusicTests", dependencies: ["AppleMusic"]),
     ]
 )

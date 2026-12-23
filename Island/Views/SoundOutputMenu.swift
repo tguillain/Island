@@ -1,5 +1,6 @@
 import AppleMusic
 import AudioOutput
+import IslandUI
 import SwiftUI
 
 struct SoundOutputMenu: View {
@@ -32,9 +33,9 @@ struct SoundOutputMenu: View {
             }
         } label: {
             Image(systemName: labelSymbol)
-                .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(.white.opacity(0.75))
-                .frame(width: 28, height: 24)
+                .font(.system(size: 16, weight: .medium))
+                .foregroundStyle(IslandTheme.primary)
+                .frame(width: 32, height: 32)
                 .contentShape(Rectangle())
         }
         .menuStyle(.button)

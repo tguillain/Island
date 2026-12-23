@@ -1,10 +1,8 @@
 import CoreGraphics
 
-public enum ArtworkMetrics {
+enum ArtworkMetrics {
     static let size: CGFloat = 56
+    static let cornerRadius: CGFloat = 14
     static let enlargedSize: CGFloat = 150
-
-    public static var enlargedExtraHeight: CGFloat {
-        enlargedSize - size
-    }
+    static let enlargedCornerRadius: CGFloat = 32
 }

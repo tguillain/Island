@@ -1,8 +1,8 @@
+import IslandUI
 import SwiftUI
 
 struct PageIndicatorBar: View {
-    private static let badgeColor = Color(red: 0.94, green: 0.62, blue: 0.15)
-    private static let roomyPageCount = 4
+    private static let size: CGFloat = 24
 
     let pages: [IslandPage]
     let selection: IslandPage
@@ -10,29 +10,32 @@ struct PageIndicatorBar: View {
     let onSelect: (IslandPage) -> Void
 
     var body: some View {
-        HStack(spacing: pages.count > Self.roomyPageCount ? 3 : 10) {
+        HStack(spacing: 0) {
             ForEach(pages) { page in
                 let isSelected = page == selection
+                let isUnseen = unseenPages.contains(page)
                 Button {
                     onSelect(page)
                 } label: {
                     Image(systemName: page.symbolName)
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(.white.opacity(isSelected ? 1 : 0.35))
-                        .scaleEffect(isSelected ? 1.15 : 1)
-                        .frame(width: 18, height: 18)
-                        .overlay(alignment: .topTrailing) {
-                            if unseenPages.contains(page) {
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(isSelected ? IslandTheme.primary : IslandTheme.secondary)
+                        .frame(width: Self.size, height: Self.size)
+                        .background(isSelected ? IslandTheme.fill : .clear, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                        .overlay(alignment: .bottom) {
+                            if isUnseen {
                                 Circle()
-                                    .fill(Self.badgeColor)
-                                    .frame(width: 5, height: 5)
+                                    .fill(IslandTheme.primary)
+                                    .frame(width: 3, height: 3)
+                                    .offset(y: 2)
                             }
                         }
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .help(page.title)
-                .accessibilityLabel(page.title)
+                .accessibilityLabel(isUnseen ? "\(page.title), new" : page.title)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
         .animation(.easeOut(duration: 0.2), value: selection)

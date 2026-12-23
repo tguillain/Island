@@ -4,7 +4,47 @@ import Observation
 public enum GitHubAvailability: Sendable, Equatable {
     case loading
     case ready
-    case unavailable(String)
+    case unavailable(GitHubProblem)
+}
+
+public enum GitHubProblem: Sendable, Equatable {
+    case missingCLI
+    case signedOut
+    case unreachable
+
+    public var title: String {
+        switch self {
+        case .missingCLI:
+            "Install the GitHub CLI"
+        case .signedOut:
+            "Connect GitHub"
+        case .unreachable:
+            "Couldn't reach GitHub"
+        }
+    }
+
+    public var message: String {
+        switch self {
+        case .missingCLI:
+            "Island reads pull requests through gh."
+        case .signedOut:
+            "Run gh auth login in Terminal to sign in."
+        case .unreachable:
+            "Retrying shortly."
+        }
+    }
+
+    /// What to run in Terminal to fix it.
+    public var command: String? {
+        switch self {
+        case .missingCLI:
+            "brew install gh"
+        case .signedOut:
+            "gh auth login"
+        case .unreachable:
+            nil
+        }
+    }
 }
 
 public enum GitHubHeadline: Sendable, Equatable {
@@ -40,9 +80,12 @@ public final class GitHubMonitor {
         self.performer = PullRequestActionPerformer(runner: runner)
     }
 
-    public static func preview(pullRequests: [PullRequestSummary]) -> GitHubMonitor {
+    public static func preview(pullRequests: [PullRequestSummary], problem: GitHubProblem? = nil) -> GitHubMonitor {
         let monitor = GitHubMonitor()
         monitor.apply(pullRequests)
+        if let problem {
+            monitor.availability = .unavailable(problem)
+        }
         return monitor
     }
 
@@ -72,13 +115,21 @@ public final class GitHubMonitor {
         if pullRequests.contains(where: { $0.role == .authored && $0.ciState == .failing }) {
             return .failing
         }
-        if pullRequests.contains(where: { $0.role == .authored && $0.ciState == .running }) {
-            return .running
-        }
         if pullRequests.contains(where: { $0.role != .authored }) {
             return .reviewRequested
         }
+        if pullRequests.contains(where: { $0.role == .authored && $0.ciState == .running }) {
+            return .running
+        }
         return nil
+    }
+
+    public var failingCount: Int {
+        pullRequests.filter { $0.role == .authored && $0.ciState == .failing }.count
+    }
+
+    public var reviewCount: Int {
+        pullRequests.filter { $0.role != .authored }.count
     }
 
     public func start() {
@@ -110,7 +161,7 @@ public final class GitHubMonitor {
             let data = try await source.fetchActivity()
             apply(try ActivityMapper.pullRequests(from: data))
         } catch {
-            availability = .unavailable(Self.message(for: error))
+            availability = .unavailable(Self.problem(for: error))
         }
         let hasRunningChecks = pullRequests.contains { $0.ciState == .running }
         return hasRunningChecks ? min(Self.activeInterval, refreshInterval) : refreshInterval
@@ -130,17 +181,17 @@ public final class GitHubMonitor {
         if case GitHubCLIError.commandFailed(let output) = error, !output.isEmpty {
             return output
         }
-        return message(for: error)
+        return problem(for: error).message
     }
 
-    private static func message(for error: Error) -> String {
+    private static func problem(for error: Error) -> GitHubProblem {
         switch error {
         case GitHubCLIError.cliNotFound:
-            "Install the GitHub CLI (gh) to see pull requests"
+            .missingCLI
         case GitHubCLIError.commandFailed(let output) where output.contains("auth login"):
-            "Run gh auth login to connect GitHub"
+            .signedOut
         default:
-            "Couldn't reach GitHub. Retrying shortly."
+            .unreachable
         }
     }
 }

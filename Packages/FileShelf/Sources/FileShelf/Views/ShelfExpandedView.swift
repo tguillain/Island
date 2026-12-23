@@ -1,4 +1,5 @@
 import AppKit
+import IslandUI
 import SwiftUI
 
 public struct ShelfExpandedView: View {
@@ -11,7 +12,7 @@ public struct ShelfExpandedView: View {
 
     public var body: some View {
         if store.stacks.isEmpty {
-            empty
+            IslandEmptyState(title: "Nothing on the shelf", message: "Drag files anywhere to keep them here.")
         } else if let stack = store.stacks.first(where: { $0.id == openStackID }) {
             StackDetailView(stack: stack, store: store) {
                 openStackID = nil
@@ -22,47 +23,29 @@ public struct ShelfExpandedView: View {
     }
 
     private var overview: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text(summary)
-                    .font(.system(size: 12))
-                    .foregroundStyle(.white.opacity(0.55))
-                Spacer()
-                ShelfActionButton(symbol: "dot.radiowaves.left.and.right", label: "AirDrop everything") {
-                    ShelfDropHandler.sendViaAirDrop(store.stacks.flatMap(\.urls))
-                }
-                ShelfActionButton(symbol: "trash", label: "Clear shelf", action: store.clear)
-            }
+        HStack(alignment: .top, spacing: IslandTheme.contentInset) {
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
+                HStack(alignment: .top, spacing: IslandTheme.contentInset) {
                     ForEach(store.stacks) { stack in
                         StackCardView(stack: stack) {
                             openStackID = stack.id
                         } onRemove: {
                             store.remove(stack)
                         }
-                        .frame(width: 176)
                     }
                 }
             }
+            VStack(spacing: 12) {
+                IslandCircleButton(symbol: "dot.radiowaves.left.and.right", label: "AirDrop everything") {
+                    ShelfDropHandler.sendViaAirDrop(store.stacks.flatMap(\.urls))
+                }
+                IslandCircleButton(symbol: "trash", label: "Clear shelf", action: store.clear)
+            }
+            .padding(.top, 12)
         }
-    }
-
-    private var summary: String {
-        let stacks = store.stacks.count
-        let files = store.fileCount
-        return "\(stacks == 1 ? "1 stack" : "\(stacks) stacks") · \(files == 1 ? "1 file" : "\(files) files")"
-    }
-
-    private var empty: some View {
-        VStack(spacing: 8) {
-            Image(systemName: "tray")
-                .font(.system(size: 22))
-            Text("Drag files anywhere to keep them here")
-                .font(.system(size: 13))
-        }
-        .foregroundStyle(.white.opacity(0.45))
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.horizontal, IslandTheme.contentInset)
+        .padding(.top, 12)
+        .padding(.bottom, 19)
     }
 }
 
@@ -72,21 +55,25 @@ struct StackDetailView: View {
     let onBack: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Button(action: onBack) {
                     Label(stack.title, systemImage: "chevron.left")
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundStyle(.white.opacity(0.8))
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(IslandTheme.primary)
+                        .lineLimit(1)
+                        .frame(height: 28)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("Back to the shelf")
                 Spacer()
-                ShelfActionButton(symbol: "dot.radiowaves.left.and.right", label: "AirDrop this stack") {
+                IslandCircleButton(symbol: "dot.radiowaves.left.and.right", label: "AirDrop this stack") {
                     ShelfDropHandler.sendViaAirDrop(stack.urls)
                 }
             }
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 4) {
+                HStack(spacing: 8) {
                     ForEach(stack.files) { file in
                         ShelfItemView(file: file) {
                             store.remove(file, from: stack)
@@ -95,42 +82,8 @@ struct StackDetailView: View {
                 }
             }
         }
-    }
-}
-
-struct ShelfActionButton: View {
-    let symbol: String
-    let label: String
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .font(.system(size: 12))
-                .foregroundStyle(.white.opacity(0.7))
-                .frame(width: 26, height: 26)
-                .background(.white.opacity(0.1), in: Circle())
-        }
-        .buttonStyle(.plain)
-        .help(label)
-        .accessibilityLabel(label)
-    }
-}
-
-public struct ShelfCompactIndicator: View {
-    private let store: ShelfStore
-
-    public init(store: ShelfStore) {
-        self.store = store
-    }
-
-    public var body: some View {
-        HStack(spacing: 3) {
-            Image(systemName: "tray.full.fill")
-                .font(.system(size: 10, weight: .semibold))
-            Text("\(store.fileCount)")
-                .font(.system(size: 11, weight: .semibold).monospacedDigit())
-        }
-        .foregroundStyle(.white.opacity(0.85))
+        .padding(.horizontal, IslandTheme.contentInset)
+        .padding(.top, IslandTheme.contentGap)
+        .padding(.bottom, 12)
     }
 }

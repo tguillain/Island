@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import ClaudeCode
+@testable import IslandUI
 
 struct ElapsedTimeLabelTests {
     @Test(arguments: [

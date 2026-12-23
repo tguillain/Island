@@ -81,13 +81,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var screenObserver: NSObjectProtocol?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        if let directory = ReadmeScreenshots.outputDirectory(from: CommandLine.arguments) {
-            Task {
-                await ReadmeScreenshots.render(to: directory)
-                NSApplication.shared.terminate(nil)
-            }
-            return
-        }
         launchAtLogin.enableOnFirstLaunch()
         player.start()
         audioOutput.start()
@@ -262,10 +255,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 self?.settingsWindow.show()
             }
         }
-        let pointerTracker = PointerTracker(hitRect: { model.hitRect }) { [weak panel] isInside in
-            panel?.ignoresMouseEvents = !isInside
-            model.pointerChanged(isInside: isInside)
-        }
+        let pointerTracker = PointerTracker(
+            state: { model.pointerState(at: $0) },
+            onChange: { [weak panel] state in
+                panel?.ignoresMouseEvents = !state.takesMouse
+                model.pointerChanged(isInside: state.isInside)
+            },
+            onPress: { model.pointerPressed(at: $0) }
+        )
         let swipeMonitor = ScrollSwipeMonitor(isEnabled: { model.isExpanded }) { direction in
             model.swipe(direction)
         }

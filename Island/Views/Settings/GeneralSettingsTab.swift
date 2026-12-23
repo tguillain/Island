@@ -9,116 +9,74 @@ struct GeneralSettingsTab: View {
     let updater: SelfUpdater?
 
     var body: some View {
-        Form {
-            Section {
+        SettingsPane {
+            SettingsRow("Startup:") {
                 Toggle("Launch at login", isOn: Binding(
                     get: { launchAtLogin.isEnabled },
                     set: { launchAtLogin.setEnabled($0) }
                 ))
+                .settingsLine()
             }
-            Section {
-                Picker("Open on", selection: $settings.defaultPage) {
-                    Text("Last page viewed").tag(IslandPage?.none)
-                    Divider()
-                    ForEach(settings.pageOrder) { page in
-                        Text(page.title).tag(IslandPage?.some(page))
-                    }
-                }
-                ForEach(settings.pageOrder) { page in
-                    PageOrderRow(settings: settings, page: page)
-                }
-            } header: {
-                Text("Pages")
-            } footer: {
-                Text("The order of the icons at the top of the island and of two-finger swipes. Hidden pages stay in place for when you turn them back on.")
-                    .foregroundStyle(.secondary)
-            }
-            Section {
+            SettingsRow("Show the island on:") {
                 DisplayPicker(settings: settings)
-            } header: {
-                Text("Display")
-            } footer: {
-                Text("Automatic uses the display with a notch, or the main display when none has one.")
-                    .foregroundStyle(.secondary)
+                    .settingsPicker()
+                Text("The display with a notch, or the main display when none has one.")
+                    .settingsNote()
             }
-            if let updater {
-                Section {
-                    Toggle("Check for updates automatically", isOn: $settings.checksForUpdates)
-                    UpdateStatusRow(updater: updater)
-                } header: {
-                    Text("Updates")
-                } footer: {
-                    Text(UpdateSource.explanation)
-                        .foregroundStyle(.secondary)
+            SettingsRow("Open on hover after:") {
+                HStack(spacing: 10) {
+                    Slider(value: $settings.openDelayMilliseconds, in: 0...600)
+                        .labelsHidden()
+                        .frame(width: 164)
+                        .accessibilityLabel("Open delay")
+                        .onChange(of: settings.openDelayMilliseconds) { _, value in
+                            settings.openDelayMilliseconds = (value / 50).rounded() * 50
+                        }
+                    Text(settings.openDelayMilliseconds == 0 ? "Instant" : "\(Int(settings.openDelayMilliseconds)) ms")
+                        .monospacedDigit()
                 }
+                .settingsLine()
             }
-            Section {
-                Toggle("Show volume and brightness in the island", isOn: $settings.showsLevels)
-                if settings.showsLevels {
-                    LevelKeysAccessRow(accessibility: accessibility)
-                }
-            } header: {
-                Text("Volume and brightness")
-            } footer: {
-                Text("Hold Option and Shift with a volume or brightness key for finer steps.")
-                    .foregroundStyle(.secondary)
-            }
-            Section {
-                Toggle("Show charging and low battery", isOn: $settings.showsBattery)
-                Toggle("Show headphones when they connect", isOn: $settings.showsAccessories)
-            } header: {
-                Text("Battery and headphones")
-            } footer: {
-                Text("The island shows the charge level when you plug in, warns you at 20 % and 10 %, and shows the battery of AirPods and other Bluetooth headphones when they connect.")
-                    .foregroundStyle(.secondary)
-            }
-            Section {
-                Toggle("Haptic feedback", isOn: $settings.hapticFeedback)
-            } header: {
-                Text("Feedback")
-            } footer: {
-                Text("A light tap on the trackpad when the island opens, when you change page and when you drop a file. Needs a Force Touch trackpad and a finger on it.")
-                    .foregroundStyle(.secondary)
-            }
-            Section {
-                Picker("Open the island", selection: $settings.keyboardShortcut) {
+            SettingsRow("Open from the keyboard:") {
+                Picker("Open from the keyboard", selection: $settings.keyboardShortcut) {
                     ForEach(KeyboardShortcut.allCases) { shortcut in
                         Text(shortcut.label).tag(shortcut)
                     }
                 }
-            } header: {
-                Text("Keyboard")
-            } footer: {
-                Text("Once the island is open from the keyboard, ← and → change page, Return opens the latest alert and Esc closes it.")
-                    .foregroundStyle(.secondary)
+                .settingsPicker()
+                Text("Then ← and → change page, Return opens the latest alert and Esc closes the island.")
+                    .settingsNote()
             }
-            Section("Hover") {
-                LabeledContent("Open delay") {
-                    HStack {
-                        Slider(value: $settings.openDelayMilliseconds, in: 0...600, step: 50)
-                        Text(settings.openDelayMilliseconds == 0 ? "Instant" : "\(Int(settings.openDelayMilliseconds)) ms")
-                            .monospacedDigit()
-                            .frame(width: 56, alignment: .trailing)
-                    }
+            SettingsRow("Trackpad:") {
+                Toggle("Haptic feedback", isOn: $settings.hapticFeedback)
+                    .help("A light tap when the island opens, when you change page and when you drop a file. Needs a Force Touch trackpad.")
+                    .settingsLine()
+            }
+            Divider()
+            SettingsRow("Volume and brightness:") {
+                Toggle("Show levels in the island", isOn: $settings.showsLevels)
+                    .help("Hold Option and Shift with a volume or brightness key for finer steps.")
+                    .settingsLine()
+                if settings.showsLevels {
+                    LevelKeysAccessRow(accessibility: accessibility)
                 }
             }
-            Section {
-                Toggle("Show alerts", isOn: $settings.showsAlerts)
-                ModuleToggle(settings: settings, page: .alerts, isOn: \.showsAlertHistory)
-                LabeledContent("Alert duration") {
-                    HStack {
-                        Slider(value: $settings.alertSeconds, in: 2...10, step: 1)
-                        Text("\(Int(settings.alertSeconds)) s")
-                            .monospacedDigit()
-                            .frame(width: 56, alignment: .trailing)
-                    }
+            SettingsRow("Battery:") {
+                Toggle("Show charging and low battery", isOn: $settings.showsBattery)
+                    .help("The island shows the charge when you plug in, and warns you at 20 % and 10 %.")
+                    .settingsLine()
+                Toggle("Show headphones when they connect", isOn: $settings.showsAccessories)
+                    .help("The battery of AirPods and other Bluetooth headphones.")
+                    .settingsLine()
+            }
+            if let updater {
+                Divider()
+                SettingsRow("Updates:") {
+                    Toggle("Check automatically", isOn: $settings.checksForUpdates)
+                        .help(UpdateSource.explanation)
+                        .settingsLine()
+                    UpdateStatusRow(updater: updater)
                 }
-                .disabled(!settings.showsAlerts)
-            } header: {
-                Text("Alerts")
-            } footer: {
-                Text("Alerts drop down from the notch when Claude Code needs you or a pull request changes.")
-                    .foregroundStyle(.secondary)
             }
         }
     }
@@ -129,15 +87,13 @@ private struct LevelKeysAccessRow: View {
 
     var body: some View {
         if accessibility.isGranted {
-            Label("Island handles the volume and brightness keys", systemImage: "checkmark.circle.fill")
-                .foregroundStyle(.secondary)
+            Text("Island handles the volume and brightness keys.")
+                .settingsNote()
         } else {
-            LabeledContent {
-                Button("Grant Access…", action: accessibility.request)
-            } label: {
-                Text("Accessibility access needed")
-                Text("Lets Island take over the keys and replace the macOS overlay. Without it, volume changes still show in the island.")
-            }
+            Text("Accessibility access lets the island replace the macOS overlay.")
+                .settingsNote()
+            Button("Grant Access…", action: accessibility.request)
+                .padding(.top, 4)
         }
     }
 }
@@ -146,24 +102,23 @@ private struct UpdateStatusRow: View {
     let updater: SelfUpdater
 
     var body: some View {
-        LabeledContent {
-            HStack {
-                Button("Check Now") {
-                    Task { await updater.check() }
-                }
-                .disabled(isBusy)
-                if updater.availableUpdate != nil {
-                    Button("Update Now") {
-                        Task { await updater.install(logFile: SourceRepository.updateLog) }
-                    }
-                    .keyboardShortcut(.defaultAction)
-                }
-            }
-        } label: {
+        HStack(spacing: 10) {
             Text(title)
-            if let detail {
-                Text(detail)
+            Button("Check Now") {
+                Task { await updater.check() }
             }
+            .disabled(isBusy)
+            if updater.availableUpdate != nil {
+                Button("Update Now") {
+                    Task { await updater.install(logFile: SourceRepository.updateLog) }
+                }
+                .keyboardShortcut(.defaultAction)
+            }
+        }
+        .settingsLine()
+        if let detail {
+            Text(detail)
+                .settingsNote()
         }
     }
 
@@ -197,41 +152,5 @@ private struct UpdateStatusRow: View {
         case .unknown, .checking, .upToDate, .installing:
             nil
         }
-    }
-}
-
-private struct PageOrderRow: View {
-    let settings: IslandSettings
-    let page: IslandPage
-
-    var body: some View {
-        HStack(spacing: 10) {
-            Image(systemName: page.symbolName)
-                .frame(width: 18)
-                .foregroundStyle(.secondary)
-            Text(page.title)
-                .foregroundStyle(settings.isEnabled(page) ? .primary : .secondary)
-            if !settings.isEnabled(page) {
-                Text("Hidden")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            Spacer()
-            Button {
-                settings.move(page, by: -1)
-            } label: {
-                Image(systemName: "chevron.up")
-            }
-            .disabled(settings.pageOrder.first == page)
-            .help("Move \(page.title) up")
-            Button {
-                settings.move(page, by: 1)
-            } label: {
-                Image(systemName: "chevron.down")
-            }
-            .disabled(settings.pageOrder.last == page)
-            .help("Move \(page.title) down")
-        }
-        .buttonStyle(.borderless)
     }
 }

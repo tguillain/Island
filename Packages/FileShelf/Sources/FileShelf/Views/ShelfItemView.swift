@@ -1,4 +1,5 @@
 import AppKit
+import IslandUI
 import SwiftUI
 
 struct ShelfItemView: View {
@@ -14,13 +15,13 @@ struct ShelfItemView: View {
                 .frame(width: 40, height: 40)
             Text(file.name)
                 .font(.system(size: 10))
-                .foregroundStyle(.white.opacity(0.8))
+                .foregroundStyle(IslandTheme.primary)
                 .lineLimit(1)
                 .truncationMode(.middle)
                 .frame(width: 64)
         }
         .padding(4)
-        .background(.white.opacity(isHovered ? 0.1 : 0), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .background(isHovered ? IslandTheme.rowHighlight : .clear, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
         .overlay(alignment: .topTrailing) {
             if isHovered {
                 Button(action: onRemove) {

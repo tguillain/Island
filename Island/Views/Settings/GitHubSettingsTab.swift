@@ -6,26 +6,29 @@ struct GitHubSettingsTab: View {
     let gitHub: GitHubMonitor
 
     var body: some View {
-        Form {
-            Section {
-                ModuleToggle(settings: settings, page: .github, isOn: \.showsGitHub)
-            }
-            Section {
-                Picker("Refresh every", selection: $settings.gitHubRefreshSeconds) {
-                    ForEach(IslandSettings.gitHubRefreshChoices, id: \.self) { seconds in
-                        Text(Self.label(forSeconds: seconds)).tag(seconds)
+        SettingsPane {
+            ModuleToggle(settings: settings, page: .github, isOn: \.showsGitHub)
+            Group {
+                SettingsRow("Refresh every:") {
+                    Picker("Refresh every", selection: $settings.gitHubRefreshSeconds) {
+                        ForEach(IslandSettings.gitHubRefreshChoices, id: \.self) { seconds in
+                            Text(Self.label(forSeconds: seconds)).tag(seconds)
+                        }
                     }
+                    .settingsPicker()
+                    Text("It checks every 20 seconds while CI is running.")
+                        .settingsNote()
                 }
-                LabeledContent("Status") {
-                    Text(statusText)
-                        .foregroundStyle(.secondary)
+                Divider()
+                SettingsRow("Pull requests:") {
+                    HStack(spacing: 10) {
+                        Text(statusText)
+                        Button("Refresh Now", action: gitHub.refreshNow)
+                    }
+                    .settingsLine()
+                    Text("Island reads your open pull requests and review requests through the GitHub CLI (gh).")
+                        .settingsNote()
                 }
-                Button("Refresh now", action: gitHub.refreshNow)
-            } header: {
-                Text("Pull requests")
-            } footer: {
-                Text("Island reads your open pull requests and review requests through the GitHub CLI (gh). It checks every 20 seconds while CI is running.")
-                    .foregroundStyle(.secondary)
             }
             .disabled(!settings.showsGitHub)
         }
@@ -37,8 +40,8 @@ struct GitHubSettingsTab: View {
             "Loading…"
         case .ready:
             gitHub.pullRequests.count == 1 ? "1 pull request" : "\(gitHub.pullRequests.count) pull requests"
-        case .unavailable(let message):
-            message
+        case .unavailable(let problem):
+            problem.title
         }
     }
 

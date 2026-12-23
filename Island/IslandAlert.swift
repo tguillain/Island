@@ -1,7 +1,7 @@
 import ClaudeCode
 import GitHub
+import Foundation
 import SelfUpdate
-import SwiftUI
 
 struct IslandAlert: Identifiable, Equatable, Codable {
     enum Target: Equatable, Codable {
@@ -11,7 +11,14 @@ struct IslandAlert: Identifiable, Equatable, Codable {
         case update
     }
 
-    private static let singleLineMessageLength = 52
+    enum Status: String, Codable {
+        case waiting
+        case done
+        case failed
+        case passed
+        case review
+        case update
+    }
 
     let id: UUID
     let date: Date
@@ -19,25 +26,25 @@ struct IslandAlert: Identifiable, Equatable, Codable {
     let title: String
     let message: String
     let symbolName: String
-    let resolvedTint: Color.Resolved
     let target: Target
-
-    var tint: Color {
-        Color(resolvedTint)
-    }
-
-    var messageLineCount: Int {
-        message.count > Self.singleLineMessageLength ? 2 : 1
-    }
+    /// The project or repository, for the banner. Missing from alerts saved by older versions.
+    let subject: String?
+    let status: Status?
 
     init(claudeCodeAlert alert: ClaudeCodeAlert) {
+        let status: Status = switch alert.kind {
+        case .needsInput: .waiting
+        case .finished: .done
+        case .failed: .failed
+        }
         self.init(
             page: .claudeCode,
             title: "\(alert.source == .koboWorkflow ? "Kōbō" : "Claude Code") · \(alert.projectName)",
             message: alert.message,
             symbolName: alert.symbolName,
-            tint: alert.tint,
-            target: alert.link.map(Target.link) ?? .focusApp(bundleIdentifier: alert.hostBundleIdentifier, sessionID: alert.sessionID)
+            target: alert.link.map(Target.link) ?? .focusApp(bundleIdentifier: alert.hostBundleIdentifier, sessionID: alert.sessionID),
+            subject: alert.projectName,
+            status: status
         )
     }
 
@@ -46,20 +53,27 @@ struct IslandAlert: Identifiable, Equatable, Codable {
             page: nil,
             title: "Island update available",
             message: update.summary,
-            symbolName: "arrow.down.circle.fill",
-            tint: .blue,
-            target: .update
+            symbolName: "arrow.down.circle",
+            target: .update,
+            subject: "Island",
+            status: .update
         )
     }
 
     init(gitHubAlert alert: GitHubAlert) {
+        let status: Status = switch alert.kind {
+        case .ciFailed: .failed
+        case .ciPassed: .passed
+        case .reviewRequested: .review
+        }
         self.init(
             page: .github,
             title: "GitHub · \(alert.repository)",
             message: alert.message,
             symbolName: alert.symbolName,
-            tint: alert.tint,
-            target: .pullRequest(alert.url)
+            target: .pullRequest(alert.url),
+            subject: alert.repository,
+            status: status
         )
     }
 
@@ -69,8 +83,9 @@ struct IslandAlert: Identifiable, Equatable, Codable {
             title: title,
             message: message,
             symbolName: symbolName,
-            tint: tint,
             target: target,
+            subject: subject,
+            status: status,
             date: date.addingTimeInterval(-interval)
         )
     }
@@ -80,8 +95,9 @@ struct IslandAlert: Identifiable, Equatable, Codable {
         title: String,
         message: String,
         symbolName: String,
-        tint: Color,
         target: Target,
+        subject: String?,
+        status: Status?,
         date: Date = Date()
     ) {
         id = UUID()
@@ -90,7 +106,8 @@ struct IslandAlert: Identifiable, Equatable, Codable {
         self.title = title
         self.message = message
         self.symbolName = symbolName
-        resolvedTint = tint.resolve(in: EnvironmentValues())
         self.target = target
+        self.subject = subject
+        self.status = status
     }
 }

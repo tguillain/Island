@@ -1,39 +1,45 @@
+import IslandUI
 import SwiftUI
 
-struct EqualizerBars: View {
-    private static let barCount = 4
-    private static let restingHeight: CGFloat = 3
-    private static let maximumHeight: CGFloat = 14
+/// Five bars in the artwork's colour. They rest while paused and hold still with Reduce Motion.
+public struct EqualizerBars: View {
+    private static let restingHeights: [CGFloat] = [3, 3, 3, 3, 3]
+    private static let stillHeights: [CGFloat] = [7, 13, 16, 10, 6]
+    private static let minimumHeight: CGFloat = 5
+    private static let maximumHeight: CGFloat = 16
 
-    let isAnimating: Bool
-    let color: Color
+    private let player: AppleMusicPlayer
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View {
+    public init(player: AppleMusicPlayer) {
+        self.player = player
+    }
+
+    public var body: some View {
+        let isAnimating = player.isPlaying && !reduceMotion
         TimelineView(.animation(minimumInterval: 1 / 30, paused: !isAnimating)) { context in
             let time = context.date.timeIntervalSinceReferenceDate
             HStack(spacing: 2) {
-                ForEach(0..<Self.barCount, id: \.self) { index in
+                ForEach(0..<Self.stillHeights.count, id: \.self) { index in
                     Capsule()
-                        .fill(color)
-                        .frame(width: 3, height: barHeight(index: index, time: time))
+                        .fill(player.artworkAccentColor ?? IslandTheme.primary)
+                        .frame(width: 2.5, height: height(index: index, time: time))
                 }
             }
             .frame(height: Self.maximumHeight)
         }
-        .animation(.easeInOut(duration: 0.6), value: color)
+        .accessibilityElement()
+        .accessibilityLabel(player.isPlaying ? "Playing" : "Paused")
     }
 
-    private func barHeight(index: Int, time: TimeInterval) -> CGFloat {
-        guard isAnimating else {
-            return Self.restingHeight
+    private func height(index: Int, time: TimeInterval) -> CGFloat {
+        guard player.isPlaying else {
+            return Self.restingHeights[index]
         }
-        let wave = abs(sin(time * 4 + Double(index) * 1.3))
-        return Self.restingHeight + (Self.maximumHeight - Self.restingHeight) * wave
-    }
-}
-
-extension EqualizerBars {
-    init(player: AppleMusicPlayer) {
-        self.init(isAnimating: player.isPlaying, color: player.artworkAccentColor ?? MusicPalette.equalizer)
+        guard !reduceMotion else {
+            return Self.stillHeights[index]
+        }
+        let wave = abs(sin(time * 2.85 + Double(index) * 1.3))
+        return Self.minimumHeight + (Self.maximumHeight - Self.minimumHeight) * wave
     }
 }

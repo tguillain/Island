@@ -1,65 +1,76 @@
+import IslandUI
 import SwiftUI
 
 public struct AppleMusicExpandedView<Accessory: View>: View {
     private let player: AppleMusicPlayer
-    private let onArtworkEnlargedChange: (Bool) -> Void
     private let accessory: Accessory
     @State private var isArtworkEnlarged = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    public init(
-        player: AppleMusicPlayer,
-        onArtworkEnlargedChange: @escaping (Bool) -> Void = { _ in },
-        @ViewBuilder accessory: () -> Accessory
-    ) {
+    public init(player: AppleMusicPlayer, @ViewBuilder accessory: () -> Accessory) {
         self.player = player
-        self.onArtworkEnlargedChange = onArtworkEnlargedChange
         self.accessory = accessory()
     }
 
     public var body: some View {
         Group {
             if let track = player.track, player.hasActivity {
-                VStack(spacing: 8) {
+                VStack(spacing: 0) {
                     header(track)
+                        .padding(.horizontal, IslandTheme.contentInset)
                     PlaybackProgressView(player: player, duration: track.duration)
+                        .padding(.horizontal, IslandTheme.contentInset)
+                        .padding(.top, 12)
                     PlaybackControls(player: player, accessory: accessory)
+                        .padding(.horizontal, 9)
+                        .padding(.top, 8)
                 }
+                .padding(.top, IslandTheme.contentGap)
+                .padding(.bottom, 12)
             } else {
-                idle
+                IslandEmptyState(
+                    title: "Nothing playing in Music",
+                    message: "Start a song and it shows up here.",
+                    buttonTitle: "Open Music",
+                    action: player.openMusic
+                )
             }
         }
         .onAppear(perform: player.refreshDetails)
-        .onDisappear { setArtworkEnlarged(false) }
+        .onDisappear { isArtworkEnlarged = false }
     }
 
     private func header(_ track: Track) -> some View {
         HStack(spacing: 14) {
             artworkButton(track)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 0) {
                 Text(track.title)
-                    .font(.system(size: 15, weight: .medium))
-                    .foregroundStyle(.white)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(IslandTheme.primary)
+                    .frame(height: 20)
                 Text(track.artist)
                     .font(.system(size: 13))
-                    .foregroundStyle(MusicPalette.secondaryText)
+                    .foregroundStyle(IslandTheme.secondary)
+                    .frame(height: 18)
             }
             .lineLimit(1)
-            .opacity(isArtworkEnlarged ? 0.55 : 1)
-            Spacer(minLength: 8)
-            favoriteButton
+            .opacity(isArtworkEnlarged ? 0.6 : 1)
+            Spacer(minLength: 0)
         }
     }
 
     private func artworkButton(_ track: Track) -> some View {
-        Button(action: player.revealInMusic) {
-            ArtworkView(image: player.artwork, size: isArtworkEnlarged ? ArtworkMetrics.enlargedSize : ArtworkMetrics.size)
+        let size = isArtworkEnlarged ? ArtworkMetrics.enlargedSize : ArtworkMetrics.size
+        let radius = isArtworkEnlarged ? ArtworkMetrics.enlargedCornerRadius : ArtworkMetrics.cornerRadius
+        return Button(action: player.revealInMusic) {
+            ArtworkView(image: player.artwork, size: size, cornerRadius: radius)
                 .overlay(alignment: .bottom) {
                     if isArtworkEnlarged {
                         artworkCaption(track)
                             .transition(.opacity)
                     }
                 }
-                .clipShape(RoundedRectangle(cornerRadius: (isArtworkEnlarged ? ArtworkMetrics.enlargedSize : ArtworkMetrics.size) * 0.22, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -72,21 +83,16 @@ public struct AppleMusicExpandedView<Accessory: View>: View {
         VStack(alignment: .leading, spacing: 1) {
             Text(track.album)
                 .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(IslandTheme.primary)
                 .lineLimit(2)
-            Text(track.artist)
-                .font(.system(size: 10))
-                .foregroundStyle(.white.opacity(0.75))
-                .lineLimit(1)
             Label("Open in Music", systemImage: "arrow.up.right")
                 .labelStyle(.titleAndIcon)
-                .font(.system(size: 10, weight: .medium))
-                .foregroundStyle(player.artworkAccentColor ?? .white)
-                .padding(.top, 3)
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(IslandTheme.body)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
         .background(.black.opacity(0.62))
     }
 
@@ -94,42 +100,8 @@ public struct AppleMusicExpandedView<Accessory: View>: View {
         guard isEnlarged != isArtworkEnlarged else {
             return
         }
-        withAnimation(.spring(response: 0.38, dampingFraction: 0.78)) {
+        withAnimation(reduceMotion ? nil : .spring(response: 0.38, dampingFraction: 0.78)) {
             isArtworkEnlarged = isEnlarged
         }
-        onArtworkEnlargedChange(isEnlarged)
-    }
-
-    private var favoriteButton: some View {
-        let isFavorite = player.isFavorite == true
-        return Button(action: player.toggleFavorite) {
-            Image(systemName: isFavorite ? "star.fill" : "star")
-                .font(.system(size: 17))
-                .foregroundStyle(isFavorite ? (player.artworkAccentColor ?? .white) : .white.opacity(0.5))
-                .symbolEffect(.bounce, value: isFavorite)
-                .frame(width: 30, height: 30)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .disabled(player.isFavorite == nil)
-        .help(isFavorite ? "Remove from Favorites" : "Add to Favorites")
-        .accessibilityLabel(isFavorite ? "Remove from Favorites" : "Add to Favorites")
-    }
-
-    private var idle: some View {
-        VStack(spacing: 8) {
-            Image(systemName: "music.note")
-                .font(.system(size: 22))
-            Text("Nothing playing in Music")
-                .font(.system(size: 13))
-        }
-        .foregroundStyle(MusicPalette.secondaryText)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-}
-
-public extension AppleMusicExpandedView where Accessory == EmptyView {
-    init(player: AppleMusicPlayer) {
-        self.init(player: player) { EmptyView() }
     }
 }

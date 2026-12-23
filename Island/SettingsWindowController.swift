@@ -36,6 +36,16 @@ final class SettingsWindowController {
         window.isReleasedWhenClosed = false
     }
 
+    #if DEBUG
+    /// The window number of a tab, shown for a sample rendering.
+    func showSample(tab index: Int) -> Int {
+        show()
+        tabViewController.selectedTabViewItemIndex = index
+        tabViewController.fitWindowToSelectedTab()
+        return window.windowNumber
+    }
+    #endif
+
     func show() {
         if !window.isVisible {
             tabViewController.fitWindowToSelectedTab()

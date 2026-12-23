@@ -1,13 +1,23 @@
+import IslandUI
 import SwiftUI
 
-struct ArtworkView: View {
-    let image: NSImage?
-    let size: CGFloat
+public struct ArtworkView: View {
+    private static let placeholder = Color(red: 0.85, green: 0.35, blue: 0.19)
 
-    var body: some View {
+    private let image: NSImage?
+    private let size: CGFloat
+    private let cornerRadius: CGFloat
+
+    public init(image: NSImage?, size: CGFloat, cornerRadius: CGFloat) {
+        self.image = image
+        self.size = size
+        self.cornerRadius = cornerRadius
+    }
+
+    public var body: some View {
         artwork
             .frame(width: size, height: size)
-            .clipShape(RoundedRectangle(cornerRadius: size * 0.22, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
     }
 
     @ViewBuilder
@@ -18,7 +28,7 @@ struct ArtworkView: View {
                 .aspectRatio(contentMode: .fill)
         } else {
             ZStack {
-                MusicPalette.artworkPlaceholder
+                Self.placeholder
                 Image(systemName: "music.note")
                     .font(.system(size: size * 0.45, weight: .medium))
                     .foregroundStyle(.white)

@@ -1,70 +1,42 @@
 import FileShelf
+import IslandUI
+import NotchPanel
 import SelfUpdate
 import SwiftUI
 
 struct IslandView: View {
-    private static let compactCornerRadius: CGFloat = 12
-    private static let alertCornerRadius: CGFloat = 22
-    private static let expandedCornerRadius: CGFloat = 28
-
     let model: IslandModel
     let updater: SelfUpdater?
     let onOpenSettings: () -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
         island
+            .overlay(alignment: .top) {
+                if model.presentation == .compact {
+                    DetachedActivities(model: model)
+                        .transition(.opacity)
+                }
+            }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .animation(.spring(response: 0.42, dampingFraction: 0.78), value: model.islandSize)
-            .animation(.easeInOut(duration: 0.18), value: model.presentation)
+            .animation(reduceMotion ? nil : .spring(response: 0.42, dampingFraction: 0.78), value: model.islandSize)
+            .animation(.easeInOut(duration: 0.22), value: model.presentation)
             .environment(\.colorScheme, .dark)
     }
 
     private var island: some View {
         ZStack(alignment: .top) {
-            switch model.presentation {
-            case .expanded:
-                ExpandedIslandView(model: model)
-                    .transition(.opacity)
-            case .alert(let alert):
-                AlertIslandView(alert: alert, notchHeight: model.geometry.notchSize.height, onOpen: model.openAlert)
-                    .transition(.opacity)
-            case .fileDrop:
-                VStack(spacing: 0) {
-                    Color.clear.frame(height: model.geometry.notchSize.height)
-                    ShelfDropZonesView(targetedAction: model.targetedDropAction) { action, isTargeted in
-                        model.dropTargetChanged(action, isTargeted: isTargeted)
-                    } onDrop: { urls, action in
-                        model.dropFiles(urls, action: action)
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.top, 8)
-                    .padding(.bottom, 14)
-                }
-                .transition(.opacity)
-            case .permission(let prompt):
-                PermissionIslandView(prompt: prompt, monitor: model.claudeCode, notchHeight: model.geometry.notchSize.height)
-                    .transition(.opacity)
-            case .level(let level):
-                LevelHUDView(hud: level, earWidth: model.earWidth, notchWidth: model.geometry.notchSize.width)
-                    .frame(height: model.geometry.notchSize.height)
-                    .transition(.opacity)
-            case .battery(let event):
-                BatteryNoticeView(event: event, earWidth: model.earWidth, notchWidth: model.geometry.notchSize.width)
-                    .frame(height: model.geometry.notchSize.height)
-                    .transition(.opacity)
-            case .accessory(let notice):
-                AccessoryNoticeView(notice: notice, notchHeight: model.geometry.notchSize.height)
-                    .transition(.opacity)
-            case .compact:
-                CompactIslandView(model: model)
-                    .transition(.opacity)
-            }
+            content
         }
         .frame(width: model.islandSize.width, height: model.islandSize.height, alignment: .top)
-        .background(.black)
-        .clipShape(shape)
+        .modifier(IslandClip(shape: shape))
+        .background {
+            shape
+                .fill(.black)
+                .shadow(color: .black.opacity(model.contentKey == nil ? 0 : 0.26), radius: 16, y: 12)
+        }
         .contentShape(shape)
-
         .contextMenu {
             if let updater, let update = updater.availableUpdate {
                 Button("Install Update · \(update.summary)") {
@@ -79,15 +51,78 @@ struct IslandView: View {
         }
     }
 
-    private var shape: UnevenRoundedRectangle {
-        let radius = switch model.presentation {
-        case .expanded, .permission, .fileDrop, .accessory:
-            Self.expandedCornerRadius
-        case .alert:
-            Self.alertCornerRadius
-        case .compact, .level, .battery:
-            Self.compactCornerRadius
+    @ViewBuilder
+    private var content: some View {
+        switch model.presentation {
+        case .expanded:
+            ExpandedIslandView(model: model)
+                .transition(.opacity)
+        case .alert(let alert):
+            AlertIslandView(model: model, alert: alert)
+                .transition(.opacity)
+        case .fileDrop:
+            FileDropIslandView(model: model)
+                .transition(.opacity)
+        case .permission(let prompt):
+            PermissionIslandView(model: model, prompt: prompt)
+                .id(prompt.id)
+                .transition(requestTransition)
+        case .level(let level):
+            LevelHUDView(hud: level, sideWidth: model.sideWidth, notchSize: model.geometry.notchSize)
+                .transition(.opacity)
+        case .battery(let event):
+            BatteryNoticeView(event: event, sideWidth: model.sideWidth, notchSize: model.geometry.notchSize)
+                .transition(.opacity)
+        case .accessory(let notice):
+            AccessoryNoticeView(model: model, notice: notice)
+                .transition(.opacity)
+        case .compact:
+            CompactIslandView(model: model)
+                .transition(.opacity)
         }
-        return UnevenRoundedRectangle(bottomLeadingRadius: radius, bottomTrailingRadius: radius, style: .continuous)
+    }
+
+    /// The next request slides in, so that it is seen to be another one.
+    private var requestTransition: AnyTransition {
+        reduceMotion ? .opacity : .asymmetric(
+            insertion: .opacity.combined(with: .offset(x: 48)),
+            removal: .opacity.combined(with: .offset(x: -48))
+        )
+    }
+
+    private var shape: IslandShape {
+        let height = model.islandSize.height
+        guard model.contentKey != nil else {
+            return IslandShape(bottomRadius: model.compactActivities.isEmpty && model.presentation == .compact ? 10 : 12, flare: 6)
+        }
+        let radius: CGFloat = switch height {
+        case 120...: 32
+        case 84..<120: 28
+        default: 24
+        }
+        return IslandShape(bottomRadius: radius, flare: 8)
+    }
+}
+
+/// Keeps the content inside the island.
+private struct IslandClip: ViewModifier {
+    let shape: IslandShape
+
+    #if DEBUG
+    @Environment(\.isSampleRendering) private var isSampleRendering
+    #endif
+
+    func body(content: Content) -> some View {
+        #if DEBUG
+        // Drawing off screen loses symbol colours through a custom clip shape. The content
+        // stays clear of the rounded corners, so a rectangle gives the same picture.
+        if isSampleRendering {
+            content.clipped()
+        } else {
+            content.clipShape(shape)
+        }
+        #else
+        content.clipShape(shape)
+        #endif
     }
 }

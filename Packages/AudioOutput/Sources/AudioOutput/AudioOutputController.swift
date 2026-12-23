@@ -14,7 +14,18 @@ public final class AudioOutputController {
     @ObservationIgnored private var listeners: [(AudioObjectPropertyAddress, AudioObjectPropertyListenerBlock)] = []
     @ObservationIgnored private var volumeListeners: [(AudioDeviceID, AudioObjectPropertyAddress, AudioObjectPropertyListenerBlock)] = []
 
+    @ObservationIgnored private var isPreview = false
+
     public init() {}
+
+    /// Fixed devices for sample renderings: the Mac's real outputs are never read.
+    public static func preview(devices: [AudioOutputDevice]) -> AudioOutputController {
+        let controller = AudioOutputController()
+        controller.isPreview = true
+        controller.devices = devices
+        controller.currentDeviceID = devices.first?.id
+        return controller
+    }
 
     public var currentDevice: AudioOutputDevice? {
         devices.first { $0.id == currentDeviceID }
@@ -81,6 +92,9 @@ public final class AudioOutputController {
     }
 
     public func refresh() {
+        guard !isPreview else {
+            return
+        }
         let previousIDs = Set(devices.map(\.id))
         devices = CoreAudioDevices.outputDevices()
         if hasListedDevices {

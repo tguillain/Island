@@ -1,3 +1,4 @@
+import ClaudeCode
 import FileShelf
 import GitHub
 import MediaKeys
@@ -6,7 +7,7 @@ import SwiftUI
 
 @MainActor
 enum SettingsTabs {
-    static let width: CGFloat = 480
+    static let width: CGFloat = 640
 
     static func make(
         settings: IslandSettings,
@@ -14,7 +15,8 @@ enum SettingsTabs {
         accessibility: AccessibilityAccess,
         updater: SelfUpdater?,
         gitHub: GitHubMonitor,
-        shelf: ShelfStore
+        shelf: ShelfStore,
+        hookSettingsURL: URL = ClaudeCodeHooks.userSettingsURL
     ) -> [SettingsTab] {
         [
             SettingsTab(title: "General", symbolName: "gearshape") {
@@ -23,30 +25,27 @@ enum SettingsTabs {
                     launchAtLogin: launchAtLogin,
                     accessibility: accessibility,
                     updater: updater
-                ).settingsPane()
+                )
+            },
+            SettingsTab(title: "Pages", symbolName: "rectangle.split.3x1") {
+                PagesSettingsTab(settings: settings)
+            },
+            SettingsTab(title: IslandPage.alerts.title, symbolName: IslandPage.alerts.symbolName) {
+                AlertsSettingsTab(settings: settings)
             },
             SettingsTab(title: IslandPage.music.title, symbolName: IslandPage.music.symbolName) {
-                AppleMusicSettingsTab(settings: settings).settingsPane()
+                AppleMusicSettingsTab(settings: settings)
             },
             SettingsTab(title: IslandPage.claudeCode.title, symbolName: IslandPage.claudeCode.symbolName) {
-                ClaudeCodeSettingsTab(settings: settings).settingsPane()
+                ClaudeCodeSettingsTab(settings: settings, hookSettingsURL: hookSettingsURL)
             },
             SettingsTab(title: IslandPage.github.title, symbolName: IslandPage.github.symbolName) {
-                GitHubSettingsTab(settings: settings, gitHub: gitHub).settingsPane()
+                GitHubSettingsTab(settings: settings, gitHub: gitHub)
             },
             SettingsTab(title: IslandPage.shelf.title, symbolName: IslandPage.shelf.symbolName) {
-                ShelfSettingsTab(settings: settings, shelf: shelf).settingsPane()
+                ShelfSettingsTab(settings: settings, shelf: shelf)
             },
         ]
-    }
-}
-
-private extension View {
-    func settingsPane() -> some View {
-        formStyle(.grouped)
-            .scrollDisabled(true)
-            .frame(width: SettingsTabs.width)
-            .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -56,8 +55,11 @@ struct ModuleToggle: View {
     let isOn: ReferenceWritableKeyPath<IslandSettings, Bool>
 
     var body: some View {
-        Toggle("Show \(page.title) in the island", isOn: $settings[dynamicMember: isOn])
-            .disabled(settings.isLastEnabled(page))
-            .help(settings.isLastEnabled(page) ? "Keep at least one module on" : "")
+        SettingsRow("Page:") {
+            Toggle("Show \(page.title) in the island", isOn: $settings[dynamicMember: isOn])
+                .disabled(settings.isLastEnabled(page))
+                .help(settings.isLastEnabled(page) ? "Keep at least one module on" : "")
+                .settingsLine()
+        }
     }
 }

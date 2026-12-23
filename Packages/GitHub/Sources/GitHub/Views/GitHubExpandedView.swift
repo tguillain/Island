@@ -1,52 +1,53 @@
+import AppKit
+import IslandUI
 import SwiftUI
 
 public struct GitHubExpandedView: View {
-    private static let visiblePullRequestCount = 3
-
     private let monitor: GitHubMonitor
+    @State private var copiedCommand: String?
 
     public init(monitor: GitHubMonitor) {
         self.monitor = monitor
     }
 
     public var body: some View {
-        switch monitor.availability {
-        case .loading where monitor.pullRequests.isEmpty:
-            placeholder(symbol: "arrow.triangle.pull", text: "Loading pull requests…")
-        case .unavailable(let message) where monitor.pullRequests.isEmpty:
-            placeholder(symbol: "exclamationmark.triangle", text: message)
-        case .loading, .ready, .unavailable:
-            if monitor.pullRequests.isEmpty {
-                placeholder(symbol: "checkmark.circle", text: "No open pull requests")
-            } else {
-                list
+        if !monitor.pullRequests.isEmpty {
+            list
+        } else {
+            switch monitor.availability {
+            case .loading:
+                IslandEmptyState(title: "Loading pull requests", message: "Asking GitHub…")
+            case .unavailable(let problem):
+                unavailable(problem)
+            case .ready:
+                IslandEmptyState(title: "No open pull requests", message: "Yours and the reviews you owe show up here.")
             }
         }
     }
 
     private var list: some View {
-        VStack(spacing: 0) {
-            ForEach(Array(monitor.pullRequests.prefix(Self.visiblePullRequestCount).enumerated()), id: \.element.id) { index, pullRequest in
-                if index > 0 {
-                    GitHubPalette.divider.frame(height: 0.5)
-                }
+        IslandRowList(count: monitor.pullRequests.count) {
+            ForEach(monitor.pullRequests) { pullRequest in
                 PullRequestRow(pullRequest: pullRequest, actionState: monitor.actionStates[pullRequest.id]) { action in
                     monitor.perform(action, on: pullRequest)
                 }
             }
-            Spacer(minLength: 0)
         }
     }
 
-    private func placeholder(symbol: String, text: String) -> some View {
-        VStack(spacing: 8) {
-            Image(systemName: symbol)
-                .font(.system(size: 22))
-            Text(text)
-                .font(.system(size: 13))
-                .multilineTextAlignment(.center)
+    private func unavailable(_ problem: GitHubProblem) -> some View {
+        IslandEmptyState(
+            title: problem.title,
+            message: problem.message,
+            buttonTitle: problem.command.map { copiedCommand == $0 ? "Copied" : "Copy Command" } ?? "Try Again"
+        ) {
+            guard let command = problem.command else {
+                monitor.refreshNow()
+                return
+            }
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(command, forType: .string)
+            copiedCommand = command
         }
-        .foregroundStyle(GitHubPalette.tertiaryText)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

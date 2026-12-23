@@ -1,40 +1,79 @@
+import IslandUI
 import SwiftUI
 
 struct AlertIslandView: View {
+    let model: IslandModel
     let alert: IslandAlert
-    let notchHeight: CGFloat
-    let onOpen: () -> Void
 
     var body: some View {
         VStack(spacing: 0) {
-            Color.clear.frame(height: notchHeight)
-            HStack(spacing: 12) {
-                Image(systemName: alert.symbolName)
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(.black)
-                    .frame(width: 34, height: 34)
-                    .background(alert.tint, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(alert.title)
-                        .font(.system(size: 13, weight: .medium))
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-                    Text(alert.message)
-                        .font(.system(size: 12))
-                        .foregroundStyle(.white.opacity(0.65))
-                        .lineLimit(alert.messageLineCount)
+            IslandTopBand(model: model) {
+                Image(systemName: sourceSymbolName)
+                    .accessibilityHidden(true)
+                Text(alert.subject ?? alert.title)
+            } trailing: {
+                if let status = alert.status {
+                    Image(systemName: status.symbolName)
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(status.tint)
+                        .accessibilityHidden(true)
+                    Text(status.title)
+                        .foregroundStyle(status.tint)
                 }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.35))
             }
-            .padding(.horizontal, 18)
-            .padding(.vertical, 10)
+            Text(alert.message)
+                .font(.system(size: 13))
+                .lineSpacing(2)
+                .foregroundStyle(IslandTheme.body)
+                .lineLimit(3)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, IslandTheme.contentInset)
+                .padding(.top, 7)
+                .padding(.bottom, 19)
+                .reportsHeight(to: model, for: .alert)
         }
         .contentShape(Rectangle())
-        .onTapGesture(perform: onOpen)
+        .onTapGesture(perform: model.openAlert)
+        .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
-        .accessibilityAction(named: "Open", onOpen)
+        .accessibilityAction(named: "Open", model.openAlert)
+    }
+
+    private var sourceSymbolName: String {
+        if alert.page == .claudeCode, case .link = alert.target {
+            return "flowchart"
+        }
+        return alert.page?.symbolName ?? "arrow.down.circle"
+    }
+}
+
+private extension IslandAlert.Status {
+    var title: String {
+        switch self {
+        case .waiting: "Waiting"
+        case .done: "Done"
+        case .failed: "Failed"
+        case .passed: "Passed"
+        case .review: "Review"
+        case .update: "Update"
+        }
+    }
+
+    var symbolName: String {
+        switch self {
+        case .waiting: "hand.raised"
+        case .done, .passed: "checkmark"
+        case .failed: "xmark.circle"
+        case .review: "eye"
+        case .update: "arrow.down.circle"
+        }
+    }
+
+    var tint: Color {
+        switch self {
+        case .waiting: IslandTheme.attention
+        case .failed: IslandTheme.failure
+        case .done, .passed, .review, .update: IslandTheme.primary
+        }
     }
 }

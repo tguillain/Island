@@ -1,7 +1,9 @@
+import IslandUI
 import SwiftUI
 
 struct PullRequestActionButton: View {
     private static let confirmationWindow: Duration = .seconds(3)
+    private static let width: CGFloat = 76
 
     let action: PullRequestAction
     let state: PullRequestActionState?
@@ -11,31 +13,24 @@ struct PullRequestActionButton: View {
     var body: some View {
         switch state {
         case .running:
-            ProgressView()
-                .controlSize(.mini)
-                .frame(width: 24)
+            IslandSpinner(size: 16)
+                .frame(width: Self.width)
         case .succeeded:
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 14))
-                .foregroundStyle(.green)
+            Image(systemName: "checkmark")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(IslandTheme.primary)
+                .frame(width: Self.width)
+                .accessibilityLabel("Done")
         case .failed(let message):
-            Image(systemName: "exclamationmark.circle.fill")
-                .font(.system(size: 14))
-                .foregroundStyle(.red)
+            Image(systemName: "exclamationmark.circle")
+                .font(.system(size: 15, weight: .medium))
+                .foregroundStyle(IslandTheme.failure)
+                .frame(width: Self.width)
                 .help(message)
+                .accessibilityLabel(message)
         case nil:
-            Button(action: tapped) {
-                Text(isConfirming ? "Confirm" : action.title)
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(isConfirming ? .black : .white)
-                    .padding(.horizontal, 9)
-                    .padding(.vertical, 4)
-                    .background(isConfirming ? Color.orange : Color.white.opacity(0.14), in: Capsule())
-                    .contentShape(Capsule())
-            }
-            .buttonStyle(.plain)
-            .help(isConfirming ? "Click again to \(action.title.lowercased())" : action.title)
-            .animation(.easeInOut(duration: 0.15), value: isConfirming)
+            IslandPillButton(isConfirming ? "Confirm" : action.title, width: Self.width, isProminent: isConfirming, action: tapped)
+                .help(isConfirming ? "Click again to \(action.title.lowercased())" : action.title)
         }
     }
 

@@ -4,6 +4,7 @@ import AudioOutput
 import ClaudeCode
 import FileShelf
 import GitHub
+import IslandUI
 import NotchPanel
 import PowerSource
 import SelfUpdate
@@ -20,24 +21,26 @@ enum IslandPresentation: Equatable {
     case expanded
 }
 
+/// The content under the camera band whose height the island follows.
+enum IslandContentKey: Hashable {
+    case page(IslandPage)
+    case alert
+    case permission
+    case fileDrop
+    case accessory
+}
+
 @MainActor
 @Observable
 final class IslandModel {
-    static let compactEarWidth: CGFloat = 44
-    static let compactEarWidthPerExtraItem: CGFloat = 22
-    static let widestCompactEarWidth: CGFloat = compactEarWidth + 3 * compactEarWidthPerExtraItem
-    static let expandedWidth: CGFloat = 400
-    static let expandedContentHeight: CGFloat = 150
-    static let alertContentHeight: CGFloat = 58
-    static let alertExtraLineHeight: CGFloat = 15
-    static let permissionContentHeight: CGFloat = 104
-    static let fileDropContentHeight: CGFloat = 112
-    static let levelEarWidth: CGFloat = 84
+    /// Used for the frame before a content has reported its height.
+    private static let estimatedContentHeight: CGFloat = 144
+    /// Tallest content the panel has room for: a long permission request.
+    private static let tallestContentHeight: CGFloat = 440
+    private static let canvasMargin: CGFloat = 60
     static let collapseDelay: Duration = .milliseconds(250)
     static let levelDisplayDuration: Duration = .milliseconds(1500)
-    static let batteryEarWidth: CGFloat = 104
     static let batteryDisplayDuration: Duration = .seconds(3)
-    static let accessoryContentHeight: CGFloat = 70
     static let accessoryDisplayDuration: Duration = .seconds(4)
 
     let geometry: NotchGeometry
@@ -51,7 +54,8 @@ final class IslandModel {
     let alertHistory: AlertHistory
     let haptics: HapticFeedback
     private(set) var isExpanded = false
-    private(set) var isArtworkEnlarged = false
+    private var contentHeights: [IslandContentKey: CGFloat] = [:]
+    @ObservationIgnored var hookSettingsURL = ClaudeCodeHooks.userSettingsURL
     private(set) var isFileDragActive = false
     private(set) var targetedDropAction: ShelfDropAction?
     private var selectedPage: IslandPage = .music
@@ -62,6 +66,8 @@ final class IslandModel {
     private(set) var accessoryNotice: AccessoryNotice?
     private(set) var unseenPages: Set<IslandPage> = []
     @ObservationIgnored private var hoverTask: Task<Void, Never>?
+    @ObservationIgnored private var isPointerInside = false
+    @ObservationIgnored private var pointerHold = PointerHold()
     @ObservationIgnored private var alertTask: Task<Void, Never>?
     @ObservationIgnored private var levelTask: Task<Void, Never>?
     @ObservationIgnored private var batteryTask: Task<Void, Never>?
@@ -123,79 +129,128 @@ final class IslandModel {
         return .compact
     }
 
-    var showsMusicActivity: Bool {
-        settings.showsAppleMusic && player.hasActivity
+    /// What the closed island has to show. The shelf count stays on its page.
+    var compactActivities: [CompactActivity] {
+        var activities: [CompactActivity] = []
+        if settings.showsClaudeCode {
+            switch claudeCode.headline {
+            case .needsInput:
+                activities.append(.claudeWaiting)
+            case .working:
+                activities.append(.claudeWorking)
+            case nil:
+                break
+            }
+        }
+        if settings.showsGitHub {
+            switch gitHub.headline {
+            case .failing:
+                activities.append(.checksFailed)
+            case .reviewRequested:
+                activities.append(.reviewRequested)
+            case .running:
+                activities.append(.checksRunning)
+            case nil:
+                break
+            }
+        }
+        if settings.showsAppleMusic && player.hasActivity {
+            activities.append(.music)
+        }
+        return activities
     }
 
-    var showsClaudeCodeActivity: Bool {
-        settings.showsClaudeCode && claudeCode.headline != nil
+    var compactArrangement: CompactArrangement {
+        CompactArrangement(compactActivities)
     }
 
-    var showsGitHubActivity: Bool {
-        settings.showsGitHub && gitHub.headline != nil
+    var layout: IslandLayout {
+        IslandLayout(notchWidth: geometry.notchSize.width)
     }
 
-    var showsShelfActivity: Bool {
-        settings.showsShelf && !shelf.stacks.isEmpty
-    }
-
-    var showsCompactActivity: Bool {
-        compactTrailingItemCount > 0
-    }
-
-    var compactTrailingItemCount: Int {
-        [showsMusicActivity, showsClaudeCodeActivity, showsGitHubActivity, showsShelfActivity].filter { $0 }.count
-    }
-
-    var compactEarWidth: CGFloat {
-        Self.compactEarWidth + CGFloat(max(compactTrailingItemCount - 1, 0)) * Self.compactEarWidthPerExtraItem
+    var contentKey: IslandContentKey? {
+        switch presentation {
+        case .expanded:
+            .page(page)
+        case .alert:
+            .alert
+        case .permission:
+            .permission
+        case .fileDrop:
+            .fileDrop
+        case .accessory:
+            .accessory
+        case .compact, .level, .battery:
+            nil
+        }
     }
 
     var islandSize: CGSize {
         let notch = geometry.notchSize
-        let wideWidth = max(Self.expandedWidth, notch.width + 2 * Self.widestCompactEarWidth)
+        if let contentKey {
+            let contentHeight = contentHeights[contentKey] ?? Self.estimatedContentHeight
+            return CGSize(width: layout.expandedWidth, height: notch.height + contentHeight)
+        }
         switch presentation {
-        case .expanded:
-            return CGSize(width: wideWidth, height: notch.height + Self.expandedContentHeight + expandedExtraHeight)
-        case .alert(let alert):
-            let extraLines = CGFloat(alert.messageLineCount - 1)
-            return CGSize(width: wideWidth, height: notch.height + Self.alertContentHeight + extraLines * Self.alertExtraLineHeight)
-        case .permission:
-            return CGSize(width: wideWidth, height: notch.height + Self.permissionContentHeight)
-        case .fileDrop:
-            return CGSize(width: wideWidth, height: notch.height + Self.fileDropContentHeight)
-        case .level:
-            return CGSize(width: notch.width + 2 * Self.levelEarWidth, height: notch.height)
-        case .battery:
-            return CGSize(width: notch.width + 2 * Self.batteryEarWidth, height: notch.height)
-        case .accessory:
-            return CGSize(width: wideWidth, height: notch.height + Self.accessoryContentHeight)
-        case .compact where showsCompactActivity:
-            return CGSize(width: notch.width + 2 * compactEarWidth, height: notch.height)
-        case .compact:
-            return notch
+        case .level, .battery:
+            return CGSize(width: layout.meterWidth, height: notch.height)
+        default:
+            return compactArrangement.attached == nil ? notch : CGSize(width: layout.compactWidth, height: notch.height)
         }
     }
 
-    private var expandedExtraHeight: CGFloat {
-        isArtworkEnlarged && page == .music ? ArtworkMetrics.enlargedExtraHeight : 0
+    var sideWidth: CGFloat {
+        layout.side(of: islandSize.width)
     }
 
-    var earWidth: CGFloat {
-        (islandSize.width - geometry.notchSize.width) / 2
+    /// The shapes on screen, which are all that takes the pointer.
+    var drawnRects: [CGRect] {
+        let island = geometry.topCenteredRect(size: islandSize)
+        guard presentation == .compact else {
+            return [island]
+        }
+        let arrangement = compactArrangement
+        var rects = [island]
+        if arrangement.leading != nil {
+            rects.append(layout.detachedFrame(onLeadingSide: true, beside: island))
+        }
+        if arrangement.trailing != nil {
+            rects.append(layout.detachedFrame(onLeadingSide: false, beside: island))
+        }
+        return rects
     }
 
-    var hitRect: CGRect {
-        geometry.topCenteredRect(size: islandSize)
+    func pointerState(at point: CGPoint) -> PointerState {
+        pointerHold.state(at: point, drawn: drawnRects)
+    }
+
+    /// A click where the island was a moment ago closes it.
+    func pointerPressed(at point: CGPoint) {
+        if pointerHold.isOnFreedArea(point, drawn: drawnRects) {
+            collapse()
+        }
     }
 
     var canvasFrame: CGRect {
-        let width = max(Self.expandedWidth, geometry.notchSize.width + 2 * Self.widestCompactEarWidth) + 80
-        let height = geometry.notchSize.height + Self.expandedContentHeight + ArtworkMetrics.enlargedExtraHeight + 40
-        return geometry.topCenteredRect(size: CGSize(width: width, height: height))
+        geometry.topCenteredRect(size: CGSize(
+            width: layout.expandedWidth + 2 * Self.canvasMargin,
+            height: geometry.notchSize.height + Self.tallestContentHeight + Self.canvasMargin
+        ))
+    }
+
+    func contentHeightChanged(_ height: CGFloat, for key: IslandContentKey) {
+        guard height > 0, contentHeights[key] != height else {
+            return
+        }
+        contentHeights[key] = height
     }
 
     func pointerChanged(isInside: Bool) {
+        // Passing clicks through changes the pointer's state without it entering or leaving.
+        guard isInside != isPointerInside else {
+            return
+        }
+        isPointerInside = isInside
         hoverTask?.cancel()
         let delay = isInside ? Duration.milliseconds(Int(settings.openDelayMilliseconds)) : Self.collapseDelay
         guard delay > .zero else {
@@ -245,6 +300,9 @@ final class IslandModel {
     func select(_ page: IslandPage) {
         if page != self.page {
             haptics.pageChanged()
+            if isExpanded && isPointerInside {
+                pointerHold.hold(geometry.topCenteredRect(size: islandSize), pointer: NSEvent.mouseLocation)
+            }
         }
         selectedPage = page
         unseenPages.remove(page)
@@ -373,9 +431,12 @@ final class IslandModel {
         }
     }
 
-    func artworkEnlargedChanged(_ isEnlarged: Bool) {
-        isArtworkEnlarged = isEnlarged
+    #if DEBUG
+    /// Sets the unseen dots of a sample rendering.
+    func showUnseen(_ pages: Set<IslandPage>) {
+        unseenPages = pages
     }
+    #endif
 
     func clearAlertHistory() {
         alertHistory.clear()
@@ -390,9 +451,11 @@ final class IslandModel {
     }
 
     private func setExpanded(_ expanded: Bool) {
+        if !expanded {
+            pointerHold.release()
+        }
         guard expanded else {
             isExpanded = false
-            isArtworkEnlarged = false
             if isHoldingAlert {
                 isHoldingAlert = false
                 alert = nil

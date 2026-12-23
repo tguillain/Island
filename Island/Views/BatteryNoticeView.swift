@@ -1,85 +1,76 @@
+import IslandUI
 import PowerSource
 import SwiftUI
 
 struct BatteryNoticeView: View {
+    private static let inset: CGFloat = 14
+
     let event: BatteryEvent
-    let earWidth: CGFloat
-    let notchWidth: CGFloat
+    let sideWidth: CGFloat
+    let notchSize: CGSize
 
     var body: some View {
         HStack(spacing: 0) {
-            HStack(spacing: 5) {
-                Image(systemName: symbolName)
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(tint)
-                Text(title)
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(.white)
-            }
-            .frame(width: earWidth)
+            Text(event.title)
+                .foregroundStyle(IslandTheme.primary)
+                .padding(.leading, Self.inset)
+                .frame(width: sideWidth, alignment: .leading)
             Color.clear
-                .frame(width: notchWidth)
-            HStack(spacing: 5) {
-                Text("\(status.percentage) %")
-                    .font(.system(size: 12, weight: .medium))
-                    .monospacedDigit()
-                    .foregroundStyle(tint)
-                Image(systemName: batterySymbolName)
-                    .font(.system(size: 15))
-                    .foregroundStyle(tint, .white.opacity(0.5))
+                .frame(width: notchSize.width)
+            HStack(spacing: 6) {
+                Text("\(event.status.percentage)%")
+                    .foregroundStyle(event.tint)
+                BatteryGauge(level: Double(event.status.percentage) / 100, tint: event.tint)
             }
-            .frame(width: earWidth)
+            .padding(.trailing, Self.inset)
+            .frame(width: sideWidth, alignment: .trailing)
         }
-        .frame(maxHeight: .infinity)
+        .font(.system(size: 13, weight: .semibold).monospacedDigit())
+        .lineLimit(1)
+        .frame(height: notchSize.height)
         .accessibilityElement()
-        .accessibilityLabel(title)
-        .accessibilityValue("\(status.percentage) %")
+        .accessibilityLabel(event.title)
+        .accessibilityValue("\(event.status.percentage) %")
     }
+}
 
-    private var status: BatteryStatus {
-        event.status
-    }
-
-    private var title: String {
-        switch event {
+extension BatteryEvent {
+    var title: String {
+        switch self {
         case .pluggedIn(let status):
-            status.isCharging ? "Charging" : "Plugged in"
+            status.isCharging ? "Charging" : "Plugged In"
         case .low:
-            "Low battery"
+            "Low Battery"
         }
     }
 
-    private var symbolName: String {
-        switch event {
-        case .pluggedIn:
-            "bolt.fill"
-        case .low:
-            "exclamationmark.triangle.fill"
-        }
+    var tint: Color {
+        isLow ? IslandTheme.failure : IslandTheme.success
     }
+}
 
-    private var tint: Color {
-        switch event {
-        case .pluggedIn:
-            .green
-        case .low:
-            .red
-        }
-    }
+/// A battery filled to the exact level, which the SF Symbols only do by quarters.
+struct BatteryGauge: View {
+    private static let fillWidth: CGFloat = 20
 
-    private var batterySymbolName: String {
-        let level = switch status.percentage {
-        case 88...:
-            "100"
-        case 63..<88:
-            "75"
-        case 38..<63:
-            "50"
-        case 13..<38:
-            "25"
-        default:
-            "0"
+    let level: Double
+    let tint: Color
+
+    var body: some View {
+        ZStack(alignment: .leading) {
+            RoundedRectangle(cornerRadius: 4)
+                .strokeBorder(tint.opacity(0.6))
+                .frame(width: 24, height: 13)
+            RoundedRectangle(cornerRadius: 2)
+                .fill(tint)
+                .frame(width: Self.fillWidth * min(1, max(0, level)), height: 9)
+                .padding(.leading, 2)
+            UnevenRoundedRectangle(bottomTrailingRadius: 2, topTrailingRadius: 2)
+                .fill(tint.opacity(0.6))
+                .frame(width: 1.5, height: 4)
+                .padding(.leading, 25)
         }
-        return "battery.\(level)percent"
+        .frame(width: 27, height: 13, alignment: .leading)
+        .accessibilityHidden(true)
     }
 }

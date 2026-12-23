@@ -7,8 +7,11 @@ let package = Package(
     products: [
         .library(name: "FileShelf", targets: ["FileShelf"]),
     ],
+    dependencies: [
+        .package(path: "../IslandUI"),
+    ],
     targets: [
-        .target(name: "FileShelf"),
+        .target(name: "FileShelf", dependencies: ["IslandUI"]),
         .testTarget(name: "FileShelfTests", dependencies: ["FileShelf"]),
     ]
 )

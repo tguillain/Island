@@ -2,14 +2,18 @@ import Foundation
 
 public struct PermissionPrompt: Identifiable, Sendable, Equatable {
     static let toolsNeedingRewrittenInput: Set<String> = ["AskUserQuestion", "ExitPlanMode"]
-    private static let detailKeys = ["command", "file_path", "notebook_path", "url", "pattern", "path", "query", "description"]
 
     public let id: UUID
     public let sessionID: String
     public let projectName: String
     public let toolName: String
-    public let detail: String?
+    /// Everything the user is asked to accept, unprinted characters made visible.
+    public let details: [PermissionDetail]
+    /// Too long to lay out in one go: it is then drawn as it is scrolled through.
+    public let isLarge: Bool
     public let hostBundleIdentifier: String?
+    /// When the request is handed back to Claude Code if nobody answers.
+    public internal(set) var expiresAt = Date.distantFuture
 
     init?(payload: Data, hostBundleIdentifier: String?, id: UUID = UUID()) {
         guard
@@ -22,19 +26,37 @@ public struct PermissionPrompt: Identifiable, Sendable, Equatable {
         }
         self.id = id
         self.sessionID = sessionID
-        self.projectName = SessionBoard.projectName(from: object["cwd"] as? String)
-        self.toolName = toolName
-        self.detail = Self.detail(from: object["tool_input"] as? [String: Any] ?? [:])
+        self.projectName = VisibleText.escaping(SessionBoard.projectName(from: object["cwd"] as? String), as: .name)
+        self.toolName = VisibleText.escaping(toolName, as: .name)
+        self.details = PermissionDetail.list(toolName: toolName, input: object["tool_input"] as? [String: Any] ?? [:])
+        self.isLarge = Self.isTooLargeToLayOutAtOnce(details)
         self.hostBundleIdentifier = hostBundleIdentifier
+    }
+
+    private static func isTooLargeToLayOutAtOnce(_ details: [PermissionDetail]) -> Bool {
+        var length = 0
+        var lines = 0
+        for detail in details {
+            length += detail.value.utf8.count
+            lines += 1 + detail.value.utf8.count { $0 == UInt8(ascii: "\n") }
+        }
+        return length > 6000 || lines > 120
     }
 
     var needsRewrittenInput: Bool {
         Self.toolsNeedingRewrittenInput.contains(toolName)
     }
 
-    private static func detail(from input: [String: Any]) -> String? {
-        let value = detailKeys.lazy.compactMap { input[$0] as? String }.first { !$0.isEmpty }
-        return value.map { $0.components(separatedBy: .newlines).joined(separator: " ").trimmingCharacters(in: .whitespaces) }
+    /// The details as plain text.
+    public var detail: String? {
+        details.isEmpty ? nil : details.map(\.text).joined(separator: "\n")
+    }
+
+    /// Time left to answer, as a countdown: "0:42".
+    public static func countdown(until deadline: Date, now: Date) -> String {
+        // A timer's date can be a hair off the whole second it stands for.
+        let seconds = max(0, Int((deadline.timeIntervalSince(now) - 0.01).rounded(.up)))
+        return "\(seconds / 60):" + (seconds % 60 < 10 ? "0" : "") + "\(seconds % 60)"
     }
 }
 

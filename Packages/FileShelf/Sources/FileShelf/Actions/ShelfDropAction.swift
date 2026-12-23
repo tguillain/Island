@@ -10,22 +10,22 @@ public enum ShelfDropAction: String, CaseIterable, Identifiable, Sendable {
     public var title: String {
         switch self {
         case .keep:
-            "Keep on shelf"
+            "Keep on Shelf"
         case .airDrop:
             "AirDrop"
         case .zip:
-            "Zip and keep"
+            "Zip and Keep"
         }
     }
 
     public var symbolName: String {
         switch self {
         case .keep:
-            "tray.and.arrow.down"
+            "square.and.arrow.down"
         case .airDrop:
             "dot.radiowaves.left.and.right"
         case .zip:
-            "doc.zipper"
+            "archivebox"
         }
     }
 }

@@ -1,8 +1,10 @@
+import IslandUI
 import SwiftUI
 
 struct CapsuleSlider: View {
+    private static let barHeight: CGFloat = 6
+
     let fraction: Double
-    let tint: Color
     let onChange: (Double) -> Void
     let onCommit: (Double) -> Void
 
@@ -12,19 +14,20 @@ struct CapsuleSlider: View {
     var body: some View {
         GeometryReader { proxy in
             let shown = dragFraction ?? fraction
-            let isActive = isHovered || dragFraction != nil
-            let barHeight: CGFloat = isActive ? 6 : 4
             ZStack(alignment: .leading) {
-                Capsule().fill(MusicPalette.progressTrack)
-                Capsule().fill(tint).frame(width: max(proxy.size.width * shown, barHeight))
-                if isActive {
+                Capsule().fill(IslandTheme.progressTrack)
+                Rectangle().fill(IslandTheme.primary).frame(width: proxy.size.width * shown)
+            }
+            .frame(height: Self.barHeight)
+            .clipShape(Capsule())
+            .overlay(alignment: .leading) {
+                if isHovered || dragFraction != nil {
                     Circle()
-                        .fill(.white)
+                        .fill(IslandTheme.primary)
                         .frame(width: 12, height: 12)
                         .offset(x: proxy.size.width * shown - 6)
                 }
             }
-            .frame(height: barHeight)
             .frame(maxHeight: .infinity)
             .contentShape(Rectangle())
             .gesture(
@@ -40,9 +43,8 @@ struct CapsuleSlider: View {
                         onCommit(final)
                     }
             )
-            .animation(.easeOut(duration: 0.15), value: isActive)
         }
-        .frame(height: 14)
+        .frame(height: 16)
         .onHover { isHovered = $0 }
     }
 

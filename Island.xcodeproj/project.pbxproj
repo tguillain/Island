@@ -20,6 +20,7 @@
 		A1000000000000000000010B /* SelfUpdate in Frameworks */ = {isa = PBXBuildFile; productRef = A1000000000000000000020B /* SelfUpdate */; };
 		A1000000000000000000010C /* HotKeys in Frameworks */ = {isa = PBXBuildFile; productRef = A1000000000000000000020C /* HotKeys */; };
 		A1000000000000000000010D /* AccessoryBattery in Frameworks */ = {isa = PBXBuildFile; productRef = A1000000000000000000020D /* AccessoryBattery */; };
+		A1000000000000000000010E /* IslandUI in Frameworks */ = {isa = PBXBuildFile; productRef = A1000000000000000000020E /* IslandUI */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -53,6 +54,7 @@
 				A1000000000000000000010B /* SelfUpdate in Frameworks */,
 				A1000000000000000000010C /* HotKeys in Frameworks */,
 				A1000000000000000000010D /* AccessoryBattery in Frameworks */,
+				A1000000000000000000010E /* IslandUI in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -117,6 +119,7 @@
 				A1000000000000000000020B /* SelfUpdate */,
 				A1000000000000000000020C /* HotKeys */,
 				A1000000000000000000020D /* AccessoryBattery */,
+				A1000000000000000000020E /* IslandUI */,
 			);
 			productName = Island;
 			productReference = A10000000000000000000301 /* Island.app */;
@@ -160,6 +163,7 @@
 				A1000000000000000000100B /* XCLocalSwiftPackageReference "Packages/SelfUpdate" */,
 				A1000000000000000000100C /* XCLocalSwiftPackageReference "Packages/HotKeys" */,
 				A1000000000000000000100D /* XCLocalSwiftPackageReference "Packages/AccessoryBattery" */,
+				A1000000000000000000100E /* XCLocalSwiftPackageReference "Packages/IslandUI" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = A10000000000000000000603 /* Products */;
@@ -357,6 +361,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/AccessoryBattery;
 		};
+		A1000000000000000000100E /* XCLocalSwiftPackageReference "Packages/IslandUI" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/IslandUI;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -424,6 +432,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A1000000000000000000100D /* XCLocalSwiftPackageReference "Packages/AccessoryBattery" */;
 			productName = AccessoryBattery;
+		};
+		A1000000000000000000020E /* IslandUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A1000000000000000000100E /* XCLocalSwiftPackageReference "Packages/IslandUI" */;
+			productName = IslandUI;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

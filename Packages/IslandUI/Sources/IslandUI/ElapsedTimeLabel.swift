@@ -1,7 +1,7 @@
 import Foundation
 
-enum ElapsedTimeLabel {
-    static func text(since start: Date, now: Date) -> String {
+public enum ElapsedTimeLabel {
+    public static func text(since start: Date, now: Date) -> String {
         let seconds = max(0, Int(now.timeIntervalSince(start)))
         switch seconds {
         case ..<60:

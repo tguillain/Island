@@ -2,28 +2,29 @@ import AppKit
 
 @MainActor
 public final class PointerTracker {
-    private let hitRect: @MainActor () -> CGRect
-    private let onChange: @MainActor (Bool) -> Void
+    private let state: @MainActor (CGPoint) -> PointerState
+    private let onChange: @MainActor (PointerState) -> Void
+    private let onPress: @MainActor (CGPoint) -> Void
     private var monitors: [Any] = []
-    private var isInside = false
+    private var current = PointerState.outside
 
-    public init(hitRect: @escaping @MainActor () -> CGRect, onChange: @escaping @MainActor (Bool) -> Void) {
-        self.hitRect = hitRect
+    public init(
+        state: @escaping @MainActor (CGPoint) -> PointerState,
+        onChange: @escaping @MainActor (PointerState) -> Void,
+        onPress: @escaping @MainActor (CGPoint) -> Void
+    ) {
+        self.state = state
         self.onChange = onChange
+        self.onPress = onPress
     }
 
     public func start() {
-        let events: NSEvent.EventTypeMask = [.mouseMoved, .leftMouseDragged]
-        if let global = NSEvent.addGlobalMonitorForEvents(matching: events, handler: { [weak self] _ in
-            MainActor.assumeIsolated { self?.update() }
-        }) {
-            monitors.append(global)
+        monitor([.mouseMoved, .leftMouseDragged]) { [weak self] in
+            self?.update()
         }
-        if let local = NSEvent.addLocalMonitorForEvents(matching: events, handler: { [weak self] event in
-            MainActor.assumeIsolated { self?.update() }
-            return event
-        }) {
-            monitors.append(local)
+        // Watching clicks, unlike keys, asks for no permission.
+        monitor([.leftMouseDown, .rightMouseDown, .otherMouseDown]) { [weak self] in
+            self?.press()
         }
     }
 
@@ -32,12 +33,33 @@ public final class PointerTracker {
         monitors.removeAll()
     }
 
+    /// Events for other apps and for our own windows.
+    private func monitor(_ events: NSEvent.EventTypeMask, _ action: @escaping @MainActor () -> Void) {
+        if let global = NSEvent.addGlobalMonitorForEvents(matching: events, handler: { _ in
+            MainActor.assumeIsolated { action() }
+        }) {
+            monitors.append(global)
+        }
+        if let local = NSEvent.addLocalMonitorForEvents(matching: events, handler: { event in
+            MainActor.assumeIsolated { action() }
+            return event
+        }) {
+            monitors.append(local)
+        }
+    }
+
+    private func press() {
+        onPress(NSEvent.mouseLocation)
+        // The press may have closed the island: the window must not take the next one.
+        update()
+    }
+
     private func update() {
-        let inside = hitRect().insetBy(dx: 0, dy: -1).contains(NSEvent.mouseLocation)
-        guard inside != isInside else {
+        let next = state(NSEvent.mouseLocation)
+        guard next != current else {
             return
         }
-        isInside = inside
-        onChange(inside)
+        current = next
+        onChange(next)
     }
 }

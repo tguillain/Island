@@ -41,7 +41,7 @@ struct GitHubMonitorTests {
 
         await monitor.refresh()
 
-        #expect(monitor.availability == .unavailable("Install the GitHub CLI (gh) to see pull requests"))
+        #expect(monitor.availability == .unavailable(.missingCLI))
     }
 
     @Test func keepsLastPullRequestsWhenARefreshFails() async {
@@ -55,6 +55,6 @@ struct GitHubMonitorTests {
         await monitor.refresh()
 
         #expect(monitor.pullRequests.count == 1)
-        #expect(monitor.availability == .unavailable("Couldn't reach GitHub. Retrying shortly."))
+        #expect(monitor.availability == .unavailable(.unreachable))
     }
 }

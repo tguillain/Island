@@ -22,7 +22,7 @@
 The notch is the most visible spot on your screen and it does nothing. Island turns it into a small, quiet control center: it stays the size of the notch until something happens, slides out to tell you, and opens on hover. Swipe sideways with two fingers to move between pages.
 
 <p align="center">
-  <img src=".github/readme/compact.png" width="640" alt="The closed island showing artwork, Claude Code, GitHub, shelf and equalizer indicators beside the notch">
+  <img src=".github/readme/compact.png" width="640" alt="The closed island showing what needs you beside the notch, with other activities in small islands next to it">
 </p>
 
 ## What it does
@@ -33,7 +33,7 @@ Every Claude Code session shows up live: what it is running, what it waits for, 
 
 <table>
   <tr>
-    <td><img src=".github/readme/claude-code.png" alt="Claude Code sessions: one running an edit, one waiting for permission, one done"></td>
+    <td><img src=".github/readme/claude-code.png" alt="Claude Code sessions: one waiting for permission, one running an edit, and a workflow at its second step"></td>
     <td><img src=".github/readme/permission.png" alt="A permission request for a Bash command with Deny and Allow buttons"></td>
   </tr>
 </table>
@@ -48,7 +48,7 @@ Your open pull requests and the reviews you owe, with CI status. Each row offers
 
 ### Control Apple Music
 
-Artwork, a progress bar you can drag to seek, Favorites, shuffle and repeat, and a sound output menu with the Mac's outputs and AirPlay devices. The visualizer and the controls take the colors of the artwork.
+Artwork, a progress bar you can drag to seek, Favorites, shuffle and repeat, and a sound output menu with the Mac's outputs and AirPlay devices. The visualizer takes the color of the artwork.
 
 ### Volume, brightness, battery and AirPods
 
@@ -150,7 +150,7 @@ To answer permission requests from the island, add this command to the `Permissi
 curl -s -m 330 -X POST -H 'Content-Type: application/json' -H 'Expect:' -H "X-Island-Host: ${__CFBundleIdentifier:-$TERM_PROGRAM}" --data-binary @- http://127.0.0.1:47823/claude-code/permission || true
 ```
 
-Island holds the request until you choose Allow or Deny. With no answer before the wait set in Settings, with **Answer in app**, or when Island isn't running, Claude Code asks you as usual.
+Island holds the request until you choose Allow or Deny. With no answer before the wait set in Settings, with **Answer in Terminal** (or the app running the session), or when Island isn't running, Claude Code asks you as usual.
 
 ## Test
 

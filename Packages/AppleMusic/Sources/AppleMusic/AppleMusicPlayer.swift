@@ -92,6 +92,15 @@ public final class AppleMusicPlayer {
         }
     }
 
+    func openMusic() {
+        guard !isPreview,
+              let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.Music")
+        else {
+            return
+        }
+        NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
+    }
+
     public func togglePlayPause() {
         scripting.send(.playPause)
     }

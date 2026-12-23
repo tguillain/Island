@@ -41,6 +41,29 @@ public final class ClaudeCodeMonitor {
         return nil
     }
 
+    /// Sessions and workflows that wait for the user. A workflow and its session count once.
+    public var waitingCount: Int {
+        let sessionIDs = Set(sessions.filter { if case .needsInput = $0.status { true } else { false } }.map(\.id))
+        let workflowsAlone = workflows.filter { run in
+            run.status == .needsYou && !(run.sessionID.map(sessionIDs.contains) ?? false)
+        }
+        return sessionIDs.count + workflowsAlone.count
+    }
+
+    public var workingCount: Int {
+        sessions.filter { if case .working = $0.status { true } else { false } }.count
+            + workflows.filter { $0.status == .running }.count
+    }
+
+    public var failedCount: Int {
+        workflows.filter { $0.status == .failed }.count
+    }
+
+    /// The name of the app a session runs in, such as Terminal.
+    public func hostName(_ bundleIdentifier: String?) -> String? {
+        SessionHost.appName(bundleIdentifier)
+    }
+
     @discardableResult
     public func ingest(_ payload: Data, hostHeader: String? = nil, at date: Date = Date()) -> Bool {
         guard let event = try? decoder.decode(HookEvent.self, from: payload) else {

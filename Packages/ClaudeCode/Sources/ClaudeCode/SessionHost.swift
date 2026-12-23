@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 
 enum SessionHost {
     private static let terminalProgramBundles = [
@@ -29,6 +29,16 @@ enum SessionHost {
             return nil
         }
         return URL(string: prefix + encoded)
+    }
+
+    /// The name the Finder gives the app a session runs in.
+    static func appName(_ bundleIdentifier: String?) -> String? {
+        guard let bundleIdentifier,
+              let appURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleIdentifier)
+        else {
+            return nil
+        }
+        return FileManager.default.displayName(atPath: appURL.path).replacingOccurrences(of: ".app", with: "")
     }
 
     static func bundleIdentifier(from hostHeader: String?) -> String? {

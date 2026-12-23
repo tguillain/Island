@@ -29,15 +29,15 @@ struct LevelHUD: Equatable {
     var symbolName: String {
         switch kind {
         case .brightness:
-            level < 0.5 ? "sun.min.fill" : "sun.max.fill"
+            level < 0.5 ? "sun.min" : "sun.max"
         case .volume where displayedLevel == 0:
-            "speaker.slash.fill"
+            "speaker.slash"
         case .volume where displayedLevel < 0.34:
-            "speaker.wave.1.fill"
+            "speaker.wave.1"
         case .volume where displayedLevel < 0.67:
-            "speaker.wave.2.fill"
+            "speaker.wave.2"
         case .volume:
-            "speaker.wave.3.fill"
+            "speaker.wave.3"
         }
     }
 }

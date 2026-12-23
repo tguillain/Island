@@ -16,6 +16,13 @@ final class LaunchAtLogin {
         isEnabled = SMAppService.mainApp.status == .enabled
     }
 
+    #if DEBUG
+    /// A fixed state for sample renderings.
+    init(sample isEnabled: Bool) {
+        self.isEnabled = isEnabled
+    }
+    #endif
+
     func enableOnFirstLaunch(defaults: UserDefaults = .standard) {
         guard !defaults.bool(forKey: Self.firstLaunchKey) else {
             return

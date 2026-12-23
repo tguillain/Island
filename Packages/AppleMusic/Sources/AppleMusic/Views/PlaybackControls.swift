@@ -1,32 +1,46 @@
+import IslandUI
 import SwiftUI
 
+/// Favorite at the left edge, output at the right edge, transport centred under the camera.
 struct PlaybackControls<Accessory: View>: View {
-    private static var sideWidth: CGFloat { 72 }
-
     let player: AppleMusicPlayer
     let accessory: Accessory
 
     var body: some View {
-        HStack(spacing: 0) {
-            HStack(spacing: 4) {
-                ModeToggle(symbol: "shuffle", label: "Shuffle", isOn: player.isShuffled, tint: tint, action: player.toggleShuffle)
-                ModeToggle(symbol: repeatSymbol, label: repeatLabel, isOn: player.repeatMode != .off, tint: tint, action: player.cycleRepeatMode)
+        ZStack {
+            HStack {
+                favoriteButton
+                Spacer()
+                accessory
             }
-            .frame(width: Self.sideWidth, alignment: .leading)
-            Spacer(minLength: 0)
-            HStack(spacing: 22) {
-                transportButton(symbol: "backward.fill", label: "Previous track", action: player.previousTrack)
-                transportButton(symbol: player.isPlaying ? "pause.fill" : "play.fill", label: "Play or pause", size: 22, action: player.togglePlayPause)
-                transportButton(symbol: "forward.fill", label: "Next track", action: player.nextTrack)
+            HStack(spacing: 0) {
+                ModeToggle(symbol: "shuffle", label: "Shuffle", isOn: player.isShuffled, action: player.toggleShuffle)
+                    .padding(.trailing, 30)
+                HStack(spacing: 26) {
+                    transportButton(symbol: "backward.fill", label: "Previous track", action: player.previousTrack)
+                    transportButton(symbol: player.isPlaying ? "pause.fill" : "play.fill", label: player.isPlaying ? "Pause" : "Play", size: 23, action: player.togglePlayPause)
+                    transportButton(symbol: "forward.fill", label: "Next track", action: player.nextTrack)
+                }
+                ModeToggle(symbol: repeatSymbol, label: repeatLabel, isOn: player.repeatMode != .off, action: player.cycleRepeatMode)
+                    .padding(.leading, 30)
             }
-            Spacer(minLength: 0)
-            accessory
-                .frame(width: Self.sideWidth, alignment: .trailing)
         }
+        .frame(height: 32)
     }
 
-    private var tint: Color {
-        player.artworkAccentColor ?? .white
+    private var favoriteButton: some View {
+        let isFavorite = player.isFavorite == true
+        return Button(action: player.toggleFavorite) {
+            Image(systemName: isFavorite ? "star.fill" : "star")
+                .font(.system(size: 16))
+                .foregroundStyle(isFavorite ? IslandTheme.primary : IslandTheme.secondary)
+                .frame(width: 32, height: 32)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(player.isFavorite == nil)
+        .help(isFavorite ? "Remove from Favorites" : "Add to Favorites")
+        .accessibilityLabel(isFavorite ? "Remove from Favorites" : "Add to Favorites")
     }
 
     private var repeatSymbol: String {
@@ -44,12 +58,12 @@ struct PlaybackControls<Accessory: View>: View {
         }
     }
 
-    private func transportButton(symbol: String, label: String, size: CGFloat = 16, action: @escaping () -> Void) -> some View {
+    private func transportButton(symbol: String, label: String, size: CGFloat = 17, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.system(size: size))
-                .foregroundStyle(.white)
-                .frame(width: 30, height: 28)
+                .foregroundStyle(IslandTheme.primary)
+                .frame(width: 32, height: 32)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -61,17 +75,16 @@ private struct ModeToggle: View {
     let symbol: String
     let label: String
     let isOn: Bool
-    let tint: Color
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(isOn ? tint : .white.opacity(0.4))
-                .frame(width: 26, height: 24)
-                .background(.white.opacity(isOn ? 0.12 : 0), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-                .contentShape(Rectangle())
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(isOn ? IslandTheme.primary : IslandTheme.secondary)
+                .frame(width: 32, height: 32)
+                .background(isOn ? IslandTheme.fill : .clear, in: Circle())
+                .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .help(label)
