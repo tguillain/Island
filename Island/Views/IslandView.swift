@@ -91,16 +91,10 @@ struct IslandView: View {
     }
 
     private var shape: IslandShape {
-        let height = model.islandSize.height
         guard model.contentKey != nil else {
             return IslandShape(bottomRadius: model.compactActivities.isEmpty && model.presentation == .compact ? 10 : 12, flare: 6)
         }
-        let radius: CGFloat = switch height {
-        case 120...: 32
-        case 84..<120: 28
-        default: 24
-        }
-        return IslandShape(bottomRadius: radius, flare: 8)
+        return IslandShape(bottomRadius: IslandTheme.islandRadius, flare: 8)
     }
 }
 

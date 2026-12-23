@@ -37,7 +37,7 @@ public struct ShelfDropZonesView: View {
         .foregroundStyle(isTargeted ? .black : IslandTheme.primary)
         .frame(maxWidth: .infinity)
         .frame(height: 80)
-        .background(isTargeted ? Color.white : IslandTheme.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(isTargeted ? Color.white : IslandTheme.surface, in: RoundedRectangle(cornerRadius: IslandTheme.panelRadius, style: .continuous))
         .contentShape(Rectangle())
         .dropDestination(for: URL.self) { urls, _ in
             onDrop(urls, action)

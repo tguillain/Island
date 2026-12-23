@@ -28,8 +28,12 @@ public enum IslandTheme {
     /// Space between the camera band and the content.
     public static let contentGap: CGFloat = 8
     public static let rowHeight: CGFloat = 44
-    public static let rowRadius: CGFloat = 14
     public static let rowInset: CGFloat = 8
+    /// The bottom corners of the open island. Whatever sits in them is rounded around the same
+    /// centre, so that the black border keeps one thickness.
+    public static let islandRadius: CGFloat = 26
+    public static let rowRadius = islandRadius - rowInset
+    public static let panelRadius = islandRadius - contentInset
     /// Rows shown before a list scrolls.
     public static let visibleRows = 3
     public static let buttonWidth: CGFloat = 116

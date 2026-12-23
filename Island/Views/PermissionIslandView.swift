@@ -134,7 +134,7 @@ private struct CommandBox: View {
         VStack(alignment: .leading, spacing: 4) {
             scroller
                 .frame(height: isLarge ? Self.maximumHeight : min(textHeight, Self.maximumHeight))
-                .background(IslandTheme.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .background(IslandTheme.surface, in: RoundedRectangle(cornerRadius: IslandTheme.panelRadius, style: .continuous))
             if overflows {
                 Label(
                     isAtEnd ? "End of the request" : "More below: scroll to read all of it",
